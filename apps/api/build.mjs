@@ -8,7 +8,7 @@ const external = [
 ];
 
 await build({
-  entryPoints: { server: 'src/server.ts', migrate: 'src/migrate.ts', seed: '../../seed/seed.ts' },
+  entryPoints: { server: 'src/server.ts', migrate: 'src/migrate.ts', seed: '../../seed/seed.ts', 'user-email': 'src/user-email.ts' },
   bundle: true,
   platform: 'node',
   target: 'node24',

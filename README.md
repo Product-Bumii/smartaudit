@@ -264,11 +264,14 @@ se crea una nueva (solo puede haber un borrador a la vez). Las auditorías guard
 
 ### 4.6 Auditor: la auditoría se abre sola; seguir el avance
 
-1. Con la muestra cargada la auditoría queda **programada** (*Muestra cargada*): no hay que lanzarla ni se puede
-   suspender o cancelar. Hasta que abre se puede **editar** y **reemplazar** la muestra.
+1. Con la muestra cargada (*Muestra cargada*), revisa al final de la ficha la sección **«Envíos a los participantes»**
+   (a quién y cuándo saldrán las invitaciones, recordatorios, cierre y vista previa del correo) y pulsa **«Guardar»**:
+   **sin ese paso no se abre la auditoría ni se envía nada** (decisión 107). Editar la auditoría o reemplazar la
+   muestra obliga a guardar otra vez. No hay que lanzarla ni se puede suspender o cancelar.
 2. Cuando abre la ventana (9:00 del día de comienzo, hora de la organización) pasa sola a *En curso* y salen las
-   invitaciones; desde entonces solo se pueden **añadir** personas. **En local** no hay worker: el planificador corre cada 30 s, y para no esperar a la fecha basta con
-   `curl -X POST localhost:3000/api/dev/campaigns/<id>/open-now`. Los correos se ven en `localhost:3000/api/dev/outbox`.
+   invitaciones; desde entonces solo se pueden **añadir** personas (que también esperan a un nuevo «Guardar»), y
+   **«Reenviar invitaciones»** vuelve a enviar la invitación a quien no ha completado. **En local** no hay worker: el planificador corre cada 30 s, y para no esperar a la fecha basta con
+   `curl -X POST localhost:3000/api/dev/campaigns/<id>/open-now` (cuenta como «Guardar»). Los correos se ven en `localhost:3000/api/dev/outbox`.
    En el servidor de pruebas, crea la auditoría con fecha de comienzo **hoy** y se abrirá en el minuto siguiente.
 3. La sección **«avance»** muestra completadas frente al mínimo y al máximo, las alertas y el estado de cada persona;
    desde ahí se **amplía la ventana**.
@@ -419,7 +422,7 @@ npm run check:i18n         # mismas claves en es/en/ca/pt/fr y claves usadas exi
 | `packages/llm` | Adaptador mock (clasificación por opciones y sinónimos en varios idiomas, preguntas de la persona, confirmaciones, repreguntas aprobadas por motivo), adaptador Gemini (prompts m1-v2 con la conversación de la pregunta), registro de llamadas, validación del esquema | 13 tests |
 | `apps/api` | Enlace mágico, selección de entidad, límites de peticiones, aislamiento entre entidades de auditoría, coordinador solo con agregado, asignación y traspaso de auditorías, auditorías (máximo y **cierre automático al alcanzarlo**), **listados paginados con búsqueda, filtros y orden**, carga de muestra, configuración versionada, **ningún correo en claro en la BD**, acceso con código; **Fase 2**: lanzar, invitaciones al abrir la ventana, enlace personal, entrevista completa escrita (abstención, P7.1/P8/P9; las opciones marcadas se rechazan), pausa y reanudación, **conversación** (explicación, confirmación, dos repreguntas y revisión), instrucciones a la IA nunca clasificadas, **ningún identificador enviado a la IA**, recordatorios, ampliación, cierre, límite diario y reintentos, proveedor «malicioso» neutralizado; **40 personas sintéticas**; semilla de la entrevista conversada sobre un cuestionario con botones; **cambios 4**: resultados (solo completadas, P8 fuera de base, P7.1 con la decisión del auditor), cola de revisión con la conversación, decisiones y registro, respuestas individuales sin identidad, comentarios disociados, permisos | 100 tests |
 | `apps/worker` | Purga de retención (apagada / activada) | 2 tests |
-| E2E (Playwright) | Superadmin crea entidad de auditoría con coordinador y organización asignada → coordinador crea auditor y lo designa → el superadmin la encuentra con la búsqueda y el filtro por entidad → auditor crea auditoría con máximo, sube muestra con errores, la corrige → `muestra_cargada` con mínimo, máximo y ventana correctos → el coordinador la encuentra con la búsqueda → coordinador solo ve el agregado; selección de entidad; acceso con código; **Fase 2**: con la muestra cargada la auditoría queda programada, se abre la ventana, una persona entra con su enlace personal en un **móvil**, responde toda la entrevista **por escrito** (pregunta qué es el Mánager efr y recibe la explicación; pausa y reanudación) y el auditor ve el avance; **cambios 4**: resultados con una respuesta pendiente, el auditor la revisa, los resultados se actualizan y abre las respuestas individuales tras el aviso de confidencialidad | 5 tests |
+| E2E (Playwright) | Superadmin crea entidad de auditoría con coordinador y organización asignada → coordinador crea auditor y lo designa → el superadmin la encuentra con la búsqueda y el filtro por entidad → auditor crea auditoría con máximo, sube muestra con errores, la corrige → `muestra_cargada` con mínimo, máximo y ventana correctos → el coordinador la encuentra con la búsqueda → coordinador solo ve el agregado; selección de entidad; acceso con código; **Fase 2**: con la muestra cargada el auditor revisa los envíos y pulsa «Guardar», se abre la ventana, una persona entra con su enlace personal en un **móvil**, responde toda la entrevista **por escrito** (pregunta qué es el Mánager efr y recibe la explicación; pausa y reanudación) y el auditor ve el avance; **cambios 4**: resultados con una respuesta pendiente, el auditor la revisa, los resultados se actualizan y abre las respuestas individuales tras el aviso de confidencialidad | 5 tests |
 | i18n | 436 claves × 5 ficheros (4 idiomas ofrecidos; el catalán se conserva oculto) | OK |
 
 E2E contra el servidor de pruebas:
@@ -511,7 +514,11 @@ correo de prueba; si falla, muestra el error de Google (p. ej. «Username and Pa
   los usan y Google devolvería cada correo como rebote a `info@bumii.ai`. Constan como enviados.
 - Límite diario de Google Workspace: unos 2.000 correos; el worker respeta `settings.mailDailyLimit` y reintenta los
   fallos con esperas crecientes.
-- En staging, `DEV_SHOW_MAGIC_LINK=true` sigue mostrando el enlace de acceso en pantalla aunque el correo falle.
+- En staging el enlace de acceso ya **no se muestra en pantalla** (`DEV_SHOW_MAGIC_LINK=false`, decisión 107): llega
+  solo por correo, así que hace falta un usuario con un correo real.
+- Para cambiar el correo de un usuario (por ejemplo, los superadmins) en el servidor:
+  `node user-email.cjs <correo actual> <correo nuevo>` en la carpeta `api` de la versión desplegada, con las variables
+  de `.env` cargadas (cambia todas sus cuentas, vuelve a cifrar y queda en `auditLogs`).
 
 ### Operación
 
@@ -650,7 +657,7 @@ P1–P10. Reglas declarativas evaluadas en código (nunca por la IA):
 
 ### Estados de la auditoría
 
-`borrador` → `muestra_cargada` (programada) → `en_curso` (sola, al abrir la ventana) → `finalizada` (sola, al cerrar la
+`borrador` → `muestra_cargada` (programada tras «Guardar», decisión 107) → `en_curso` (sola, al abrir la ventana) → `finalizada` (sola, al cerrar la
 ventana o al alcanzar el máximo) → `informe_generado`. **Sin activación manual, suspensión ni cancelación** (grupo de
 cambios 3). La configuración y la muestra se editan/reemplazan hasta que abre la ventana; en curso solo se pueden
 **añadir** personas. `envios_activos`, `suspendida` y `cancelada` solo aparecen en auditorías anteriores a ese cambio.

@@ -221,3 +221,13 @@ conversada (decisiones 90–93).
 | Pantalla | Qué mostrar |
 |---|---|
 | Configuración → Correos (nueva pestaña, superadmins) | Selector de correo (enlace de acceso, cuenta creada, invitación, recordatorio) e idioma; editor (asunto, título, párrafos, botón con el enlace), marcadores insertables con los obligatorios señalados, errores antes de guardar, vista previa del correo con datos de ejemplo, envío de prueba, «restaurar el texto original» e historial de versiones |
+
+## 11 · Envíos bajo confirmación del auditor (09/12/2026)
+
+| Pantalla | Qué mostrar |
+|---|---|
+| Ficha de la auditoría, arriba | Aviso «Los envíos están pendientes de tu confirmación…» con el enlace «Ir a “Guardar”» (sustituye al de «auditoría programada» hasta que se guarda) |
+| Ficha de la auditoría → «Envíos a los participantes» (nueva, al final de la configuración) | Resumen de lo que se enviará (invitaciones y cuándo, códigos en papel, recordatorios, cierre, idioma), vista previa de la invitación, botón «Guardar» con su confirmación y, ya guardado, «Guardado · confirmado por… el…» |
+| Ficha de una auditoría en curso | «Reenviar invitaciones» con su confirmación e historial de reenvíos |
+| Inicio de sesión | Ya no aparece el enlace de acceso en pantalla en staging (llega por correo) |
+

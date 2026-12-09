@@ -56,6 +56,7 @@ import { anonymizeCampaignComments, pendingAnonymization } from '../services/ano
 import { exportWorkbook } from '../services/export';
 import { approveSynthesis, generateSynthesis, reportState, saveSynthesis } from '../services/report';
 import { accessCodesFile, MAX_SAMPLE_FILE_BYTES, sampleSummary, sampleTemplateFile, uploadSample } from '../services/sample';
+import { confirmSending, requestResend, sendingState } from '../services/sending';
 
 /** Results, review and individual answers: lead auditor and superadmins. */
 const RESULTS_ACCESS: readonly CampaignAccess[] = ['manage', 'supervise'];
@@ -202,6 +203,8 @@ export function campaignsRouter(ctx: AppContext): Router {
     const c = await computeCampaign(ctx, org, String(campaign.m1Config!.leadAuditorId), input);
     if (c.problems.length) throw unprocessable('INVALID_CAMPAIGN', { problems: c.problems });
     campaign.set(c.set);
+    // Any change has to be reviewed and saved again before the audit opens (decision 107).
+    campaign.set({ sendConfirmation: null });
     await campaign.save();
     await audit(req, { action: 'campaign.update', resourceType: 'campaign', resourceId: String(campaign._id), organizationId: String(org._id) });
     res.json({ campaign: toCampaignDto(campaign.toObject(), 'manage'), windowWarnings: c.derivation.windowWarnings });
@@ -209,6 +212,25 @@ export function campaignsRouter(ctx: AppContext): Router {
 
   // No manual status changes (change group 3, decision 88): the audit is scheduled once the sample is loaded,
   // opens by itself on the start date and closes at the end of the window or at the maximum.
+
+  // ---------------- Sends under the auditor's control (decision 107)
+  r.get('/:id/sending', requireAction('sample.manage'), async (req, res) => {
+    const { campaign } = await findCampaignForUser(req.user as AuthUser, String(req.params.id), MANAGE);
+    res.json(await sendingState(ctx, campaign));
+  });
+  /** «Guardar»: the auditor has reviewed who receives what and when; only now can the audit open and send. */
+  r.post('/:id/sending/confirm', requireAction('sample.manage'), async (req, res) => {
+    const { campaign } = await findCampaignForUser(req.user as AuthUser, String(req.params.id), MANAGE);
+    await confirmSending(ctx, req, campaign);
+    const fresh = await Campaign.findById(campaign._id);
+    res.json(await sendingState(ctx, fresh!));
+  });
+  r.post('/:id/invitations/resend', requireAction('sample.manage'), async (req, res) => {
+    const { campaign } = await findCampaignForUser(req.user as AuthUser, String(req.params.id), MANAGE);
+    await requestResend(ctx, req, campaign);
+    const fresh = await Campaign.findById(campaign._id);
+    res.json(await sendingState(ctx, fresh!));
+  });
 
   // ---------------- Sample
   r.post('/:id/sample', requireAction('sample.manage'), upload.single('file'), async (req, res) => {

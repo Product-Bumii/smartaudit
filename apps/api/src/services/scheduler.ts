@@ -22,7 +22,7 @@ import type { AppContext } from '../context';
 import { Campaign, getSettings, Organization, ParticipantContact, Respondent, type CampaignDoc } from '../models';
 
 const MAX_ATTEMPTS = 5;
-const DATE_LOCALE: Record<Language, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES', pt: 'pt-PT', fr: 'fr-FR' };
+export const DATE_LOCALE: Record<Language, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES', pt: 'pt-PT', fr: 'fr-FR' };
 
 export interface SchedulerResult {
   transitions: { campaignId: string; to: CampaignStatus }[];
@@ -62,6 +62,9 @@ const mayRetry = (failures: { kind?: string | null; at?: Date | null }[], kind: 
   return now.getTime() - last >= 2 ** mine.length * 60_000;
 };
 
+/** Kind of the n-th manual resend of the invitation (each goes once per person). */
+export const resendKind = (n: number): string => `invitation-resend-${n}`;
+
 export async function runScheduler(ctx: AppContext): Promise<SchedulerResult> {
   const now = ctx.now();
   const result: SchedulerResult = { transitions: [], sent: 0, failed: 0, capped: false };
@@ -80,30 +83,36 @@ export async function runScheduler(ctx: AppContext): Promise<SchedulerResult> {
       closesAt: w?.closesAt ?? null,
       reminders: ((w?.reminders ?? []) as { businessDay: number; sendAt: string | Date }[]).map((r) => ({ businessDay: r.businessDay, sendAt: new Date(r.sendAt) })),
       now,
+      sendingConfirmed: Boolean(c.sendConfirmation),
     });
     if (decision.transition && (await transition(ctx, c, decision.transition, 'scheduled'))) {
       result.transitions.push({ campaignId: String(c._id), to: decision.transition });
     }
     // People without email get their code on paper: invited as soon as the window is open.
     if (decision.sendInvitations) {
-      const noEmail = await ParticipantContact.find({ campaignId: c._id, noEmail: true }).distinct('respondentId');
+      const noEmail = await ParticipantContact.find({ campaignId: c._id, noEmail: true, pendingConfirmation: { $ne: true } }).distinct('respondentId');
       await Respondent.updateMany({ _id: { $in: noEmail }, status: 'pending' }, { $set: { status: 'invited' } });
     }
-    const kinds = [...(decision.sendInvitations ? [undefined] : []), ...decision.dueReminders].map((d) => ({ kind: sendKind(d), template: (d === undefined ? 'invitation' : 'reminder') as TemplateKey }));
+    const kinds: { kind: string; template: TemplateKey; resend?: boolean }[] = [...(decision.sendInvitations ? [undefined] : []), ...decision.dueReminders].map((d) => ({ kind: sendKind(d), template: (d === undefined ? 'invitation' : 'reminder') as TemplateKey }));
+    // Manual resends of the invitation (decision 107), only while the window is open.
+    if (decision.sendInvitations) for (const r of c.invitationResends ?? []) kinds.push({ kind: resendKind(r.n as number), template: 'invitation', resend: true });
     if (kinds.length === 0) continue;
 
     const org = await Organization.findById(c.organizationId, { name: 1, defaultLanguage: 1 }).lean();
     const language: Language = org && isAvailableLanguage(org.defaultLanguage) ? (org.defaultLanguage as Language) : 'es';
     const closes = new Intl.DateTimeFormat(DATE_LOCALE[language], { dateStyle: 'long', timeZone: w!.timeZone as string }).format(new Date(w!.closesAt!));
-    const contacts = await ParticipantContact.find({ campaignId: c._id, noEmail: false, revokedAt: null }).lean();
+    // Nothing goes to people added with the audit open until the auditor saves (decision 107).
+    const contacts = await ParticipantContact.find({ campaignId: c._id, noEmail: false, revokedAt: null, pendingConfirmation: { $ne: true } }).lean();
     const statuses = new Map(
       (await Respondent.find({ campaignId: c._id }, { status: 1 }).lean()).map((r) => [String(r._id), r.status as RespondentStatus]),
     );
 
-    for (const { kind, template } of kinds) {
+    for (const { kind, template, resend } of kinds) {
       for (const contact of contacts) {
         const status = statuses.get(String(contact.respondentId));
-        if (!status || (template === 'reminder' && !shouldRemind(status))) continue;
+        if (!status || ((template === 'reminder' || resend) && !shouldRemind(status))) continue;
+        // A resend goes only to people who already got the invitation.
+        if (resend && !contact.sends.some((x) => x.kind === 'invitation')) continue;
         if (contact.sends.some((s) => s.kind === kind)) continue;
         if (!mayRetry(contact.failures ?? [], kind, now)) continue;
         if (budget <= 0) {

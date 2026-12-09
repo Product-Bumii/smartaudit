@@ -22,11 +22,19 @@ describe('scheduleDecision', () => {
     expect(scheduleDecision({ status: 'envios_activos', opensAt, closesAt, reminders, now: at('2026-11-25T07:59:00Z') })).toEqual({ transition: null, sendInvitations: false, dueReminders: [] });
   });
 
-  it('window opens: an audit with its sample loaded goes to en_curso by itself and invitations go out', () => {
-    expect(scheduleDecision({ status: 'muestra_cargada', opensAt, closesAt, reminders, now: opensAt })).toEqual({ transition: 'en_curso', sendInvitations: true, dueReminders: [] });
-    expect(scheduleDecision({ status: 'muestra_cargada', opensAt, closesAt, reminders, now: at('2026-11-25T07:59:00Z') }).transition).toBeNull();
+  it('window opens: an audit with its sample loaded and saved by the auditor goes to en_curso by itself and invitations go out', () => {
+    const sendingConfirmed = true;
+    expect(scheduleDecision({ status: 'muestra_cargada', opensAt, closesAt, reminders, now: opensAt, sendingConfirmed })).toEqual({ transition: 'en_curso', sendInvitations: true, dueReminders: [] });
+    expect(scheduleDecision({ status: 'muestra_cargada', opensAt, closesAt, reminders, now: at('2026-11-25T07:59:00Z'), sendingConfirmed }).transition).toBeNull();
     // Legacy audits launched before change group 3.
     expect(scheduleDecision({ status: 'envios_activos', opensAt, closesAt, reminders, now: opensAt })).toEqual({ transition: 'en_curso', sendInvitations: true, dueReminders: [] });
+  });
+
+  it('without «Guardar» (decision 107) an audit with its sample loaded never opens nor sends anything', () => {
+    for (const now of [opensAt, at('2026-12-01T10:00:00Z'), at('2026-12-09T00:00:00Z')]) {
+      expect(scheduleDecision({ status: 'muestra_cargada', opensAt, closesAt, reminders, now })).toEqual({ transition: null, sendInvitations: false, dueReminders: [] });
+      expect(scheduleDecision({ status: 'muestra_cargada', opensAt, closesAt, reminders, now, sendingConfirmed: false }).transition).toBeNull();
+    }
   });
 
   it('reminders on business days 4 and 8', () => {

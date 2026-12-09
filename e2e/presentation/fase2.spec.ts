@@ -80,6 +80,7 @@ test('phase 2 presentation screenshots', async ({ page, browser, playwright }) =
 
   // ---------- 01-02 · Auditoría programada (no launch since change group 3)
   // TODO(cambio 4): rename the images and review the presentation text (docs/presentacion/cambios-pendientes.md).
+  await page.request.post(`/api/campaigns/${id}/sending/confirm`); // «Guardar» (decision 107)
   await page.goto(`/campaigns/${id}`);
   await expect(page.getByTestId('scheduled-notice')).toBeVisible();
   await shot(page, '01-lanzar-auditoria');

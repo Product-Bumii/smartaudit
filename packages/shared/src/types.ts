@@ -368,3 +368,28 @@ export interface MailTemplatePreviewDto {
   html: string;
   issues: MailTemplateIssueDto[];
 }
+
+// ---------- Sends of an audit under the auditor's control (decision 107)
+export interface SendingStateDto {
+  /**
+   * `pending`: nothing is sent until the auditor saves; `confirmed`: saved; `not_ready`: no sample yet;
+   * `closed`: the audit is over.
+   */
+  state: 'not_ready' | 'pending' | 'confirmed' | 'closed';
+  /** What «Guardar» releases (or released): people with email (invitation), without email (paper code), when. */
+  release: { withEmail: number; noEmail: number; sendAt: string | null; immediate: boolean };
+  timeZone: string | null;
+  closesAt: string | null;
+  reminders: { businessDay: number; sendAt: string }[];
+  /** Language of the invitation (the organization's) and the invitation as it will be sent. */
+  language: Language;
+  invitation: { subject: string; html: string } | null;
+  confirmedAt: string | null;
+  confirmedBy: string | null;
+  resend: {
+    allowed: boolean;
+    /** People who got the invitation and have not completed. */
+    recipients: number;
+    history: { n: number; at: string; by: string | null; recipients: number; sent: number }[];
+  };
+}

@@ -101,6 +101,9 @@ test('phase 1 end-to-end flow', async ({ page }) => {
   await expect(page.getByTestId('campaign-sample-size')).toHaveText('30');
   await expect(page.getByTestId('distinct-workcenter')).toContainText('Sede central');
   await expect(page.getByTestId('download-codes')).toBeVisible();
+  // The sends wait for the auditor's «Guardar» (decision 107).
+  await expect(page.getByTestId('sending-pending-notice')).toBeVisible();
+  await expect(page.getByTestId('sending-save')).toBeVisible();
 
   // 6. Minimum and window are correct (checked through the API with the auditor session).
   const id = page.url().split('/').pop();

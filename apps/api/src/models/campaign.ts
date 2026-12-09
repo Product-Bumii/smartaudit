@@ -100,6 +100,13 @@ const campaignSchema = new Schema(
     },
     sampleSize: { type: Number, required: true, default: 0 },
     sampleLoadedAt: { type: Date, default: null },
+    /**
+     * «Guardar» of the auditor after reviewing who receives what and when (decision 107). Without it the audit does
+     * not open nor send anything. Cleared when the audit is edited or the sample is replaced.
+     */
+    sendConfirmation: { type: new Schema({ at: { type: Date, required: true }, by: { type: Schema.Types.ObjectId, ref: 'User', required: true } }, { _id: false }), default: null },
+    /** Manual resends of the invitation to people who have not completed (decision 107), sent by the worker. */
+    invitationResends: { type: [{ _id: false, n: Number, at: Date, by: { type: Schema.Types.ObjectId, ref: 'User' }, recipients: Number }], default: [] },
   },
   { timestamps: true, collection: 'campaigns' },
 );
@@ -128,6 +135,8 @@ const participantContactSchema = new Schema(
     accessCodeHash: { type: String, default: null },
     accessCodeEncrypted: { type: String, default: null },
     revokedAt: { type: Date, default: null },
+    /** Added with the audit open: nothing is sent to this person until the auditor presses «Guardar» (decision 107). */
+    pendingConfirmation: { type: Boolean, default: false },
     /** Row in the auditor's file, to match codes with the people in the auditor's own list. */
     sourceRow: { type: Number, required: true },
     sends: { type: [{ _id: false, kind: String, at: Date, messageId: String }], default: [] },

@@ -14,7 +14,7 @@ import { assignedOrganizationsRouter, organizationsRouter } from './routes/organ
 import { participantRouter } from './routes/participant';
 import { technicalRouter } from './routes/technical';
 import { runScheduler } from './services/scheduler';
-import { Campaign } from './models';
+import { Campaign, ParticipantContact } from './models';
 
 function cors(origins: string[]): RequestHandler {
   return (req, res, next) => {
@@ -74,6 +74,10 @@ export function createApp(ctx: AppContext) {
       const opensAt = new Date(ctx.now().getTime() - 60_000);
       const r = await Campaign.updateOne({ _id: String(req.params.id), status: { $in: ['muestra_cargada', 'envios_activos', 'en_curso'] } }, { $set: { 'window.opensAt': opensAt } });
       if (r.matchedCount === 0) throw notFound();
+      // Shortcut for e2e and demos: counts as the auditor's «Guardar» (decision 107) if it was missing.
+      const c = await Campaign.findById(String(req.params.id), { createdBy: 1, sendConfirmation: 1 }).lean();
+      if (!c?.sendConfirmation) await Campaign.updateOne({ _id: c!._id }, { $set: { sendConfirmation: { at: ctx.now(), by: c!.createdBy } } });
+      await ParticipantContact.updateMany({ campaignId: c!._id, pendingConfirmation: true }, { $set: { pendingConfirmation: false } });
       res.json(await runScheduler(ctx));
     });
   }

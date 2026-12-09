@@ -4,16 +4,17 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiService, toApiFailure } from '../../core/api.service';
-import type { CampaignDto, CampaignStatus, SampleError, SampleSummary } from '../../core/models';
+import type { CampaignDto, CampaignStatus, SampleError, SampleSummary, SendingStateDto } from '../../core/models';
 import { NotifyService } from '../../core/notify.service';
 import { TzDatePipe } from '../../shared/tz-date.pipe';
 import { CampaignProgressComponent } from './campaign-progress.component';
+import { CampaignSendingComponent } from './campaign-sending.component';
 
 const EDITABLE: CampaignStatus[] = ['borrador', 'muestra_cargada'];
 
 @Component({
   selector: 'app-campaign-detail',
-  imports: [RouterLink, MatButtonModule, MatProgressBarModule, TranslatePipe, TzDatePipe, CampaignProgressComponent],
+  imports: [RouterLink, MatButtonModule, MatProgressBarModule, TranslatePipe, TzDatePipe, CampaignProgressComponent, CampaignSendingComponent],
   template: `
     @if (campaign(); as c) {
       <div class="page-header">
@@ -29,8 +30,13 @@ const EDITABLE: CampaignStatus[] = ['borrador', 'muestra_cargada'];
           }
         </div>
       </div>
-      @if (status() === 'muestra_cargada' && c.window; as w) {
-        <div class="alert info" role="status" data-testid="scheduled-notice">{{ 'campaigns.scheduledHint' | translate: { opens: (w.opensAt | tzDate: w.timeZone) } }}</div>
+      @if (sending()?.state === 'pending') {
+        <div class="alert warn" role="status" data-testid="sending-pending-notice">
+          {{ (status() === 'muestra_cargada' ? 'sending.pendingTop' : 'sending.pendingTopAppend') | translate }}
+          <a href="#sending" (click)="toSending($event)">{{ 'sending.goToSave' | translate }}</a>
+        </div>
+      } @else if (status() === 'muestra_cargada' && c.window) {
+        <div class="alert info" role="status" data-testid="scheduled-notice">{{ 'campaigns.scheduledHint' | translate: { opens: (c.window.opensAt | tzDate: c.window.timeZone) } }}</div>
       }
       @if (c.access === 'aggregate') {
         <div class="alert info" role="status" data-testid="aggregate-notice">{{ 'campaigns.aggregateHint' | translate }}</div>
@@ -190,6 +196,10 @@ const EDITABLE: CampaignStatus[] = ['borrador', 'muestra_cargada'];
           </section>
         }
 
+        @if (canManage() && c.status !== 'borrador') {
+          <app-campaign-sending [campaign]="c" (stateChange)="sending.set($event)" />
+        }
+
         @if (launched()) {
           <app-campaign-progress [campaign]="c" (changed)="campaign.set($event)" />
         }
@@ -258,6 +268,8 @@ export class CampaignDetailPage implements OnInit {
   readonly summary = signal<SampleSummary | null>(null);
   readonly errors = signal<SampleError[]>([]);
   readonly uploading = signal(false);
+  /** Sends pending the auditor's «Guardar» (decision 107): the notice at the top points to the button. */
+  readonly sending = signal<SendingStateDto | null>(null);
 
   /** Lead auditor: configuration, sample and codes. The access level comes from the API. */
   readonly canManage = computed(() => this.campaign()?.access === 'manage');
@@ -307,6 +319,11 @@ export class CampaignDetailPage implements OnInit {
       this.uploading.set(false);
       inputEl.value = '';
     }
+  }
+
+  toSending(event: Event): void {
+    event.preventDefault();
+    document.getElementById('sending')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   async download(url: string): Promise<void> {

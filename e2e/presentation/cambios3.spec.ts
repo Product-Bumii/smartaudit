@@ -107,6 +107,9 @@ test('cambios #3 presentation screenshots (staging, Gemini)', async ({ page, bro
   await shot(page, '03-editar-maximo-mayor-que-la-muestra', true);
   await page.getByTestId('cf-submit').click();
   await page.waitForURL(new RegExp(`/campaigns/${id}$`));
+  // Since decision 107 the sends wait for «Guardar» (and editing resets it).
+  await page.request.post(`/api/campaigns/${id}/sending/confirm`);
+  await page.reload();
   await expect(page.getByTestId('scheduled-notice')).toBeVisible();
   await expect(page.getByTestId('maximum-above-sample')).toBeVisible();
   await shot(page, '04-auditoria-programada-sin-activacion');

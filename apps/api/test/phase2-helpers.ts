@@ -19,11 +19,15 @@ export function sampleCsv(n: number, prefix: string, noEmailEvery = 0): Buffer {
   return Buffer.from([HEADER, ...rows].join('\n'));
 }
 
-/** Creates the campaign and loads the sample: it is scheduled (`muestra_cargada`) and opens by itself. */
+/**
+ * Creates the campaign, loads the sample and saves («Guardar», decision 107): it is scheduled (`muestra_cargada`)
+ * and opens by itself on the start date.
+ */
 export async function scheduledCampaign(env: TestEnv, auditor: string, csv: Buffer, over: Record<string, unknown> = {}): Promise<string> {
   const created = await request(env.app).post('/api/campaigns').set('Cookie', auditor).send(campaignInput(over)).expect(201);
   const id = created.body.campaign.id as string;
   await request(env.app).post(`/api/campaigns/${id}/sample`).set('Cookie', auditor).attach('file', csv, 'muestra.csv').expect(200);
+  await request(env.app).post(`/api/campaigns/${id}/sending/confirm`).set('Cookie', auditor).expect(200);
   return id;
 }
 

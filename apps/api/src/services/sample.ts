@@ -207,7 +207,8 @@ export async function uploadSample(
     );
     await ParticipantContact.insertMany(
       result.rows.map((r, i) => {
-        const base = { campaignId: campaign._id, organizationId: campaign.organizationId, respondentId: respondents[i]._id, sourceRow: r.sourceRow, noEmail: r.noEmail };
+        // People added to an open audit wait for the auditor's «Guardar» (decision 107).
+        const base = { campaignId: campaign._id, organizationId: campaign.organizationId, respondentId: respondents[i]._id, sourceRow: r.sourceRow, noEmail: r.noEmail, pendingConfirmation: mode === 'append' };
         if (r.email) {
           const token = randomToken(32);
           return { ...base, emailEncrypted: ctx.crypto.encrypt(r.email), emailHash: ctx.crypto.hash(r.email), invitationTokenHash: sha256(token), invitationTokenEncrypted: ctx.crypto.encrypt(token) };
@@ -219,6 +220,8 @@ export async function uploadSample(
     );
     const sampleSize = await Respondent.countDocuments({ campaignId: campaign._id }, { session });
     const update: Record<string, unknown> = { sampleSize, sampleLoadedAt: ctx.now() };
+    // A new sample has to be reviewed and saved again before anything is sent.
+    if (mode === 'replace') update.sendConfirmation = null;
     const push: Record<string, unknown> = {};
     if (campaign.status === 'borrador') {
       update.status = 'muestra_cargada';

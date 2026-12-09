@@ -34,6 +34,7 @@ export type {
   Paged,
   Role,
   SampleError,
+  SendingStateDto,
   SessionUser,
   UserDto,
   UserRef,

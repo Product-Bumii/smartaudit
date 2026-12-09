@@ -12,6 +12,11 @@ export interface ScheduleInput {
   closesAt: Date | null;
   reminders: readonly { businessDay: number; sendAt: Date }[];
   now: Date;
+  /**
+   * The auditor pressed «Guardar» after reviewing the sends (decision 107). An audit with its sample loaded
+   * (`muestra_cargada`) never opens nor sends anything without it. Legacy `envios_activos` were launched by hand.
+   */
+  sendingConfirmed?: boolean;
 }
 
 export interface ScheduleDecision {
@@ -28,6 +33,7 @@ const NOTHING: ScheduleDecision = { transition: null, sendInvitations: false, du
 export function scheduleDecision(i: ScheduleInput): ScheduleDecision {
   const scheduled = SCHEDULED_STATUSES.includes(i.status);
   if ((!scheduled && i.status !== 'en_curso') || !i.opensAt || !i.closesAt) return NOTHING;
+  if (i.status === 'muestra_cargada' && !i.sendingConfirmed) return NOTHING;
   const now = i.now.getTime();
   const opened = now >= i.opensAt.getTime();
   const closed = now > i.closesAt.getTime();

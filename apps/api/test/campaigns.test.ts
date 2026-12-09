@@ -294,6 +294,10 @@ describe('sample template, upload and validation', () => {
   it('no manual status changes; editable until the window opens by itself, then frozen (only appending people)', async () => {
     await request(env.app).post(`/api/campaigns/${campaignId}/status`).set('Cookie', auditor).send({ to: 'cancelada' }).expect(404);
     await Campaign.updateOne({ _id: campaignId }, { $set: { status: 'muestra_cargada', 'window.opensAt': new Date('2026-11-12T09:00:00Z') } });
+    // Without the auditor's «Guardar» (decision 107) it does not open, even on the start date.
+    await runScheduler(env.ctx);
+    expect((await Campaign.findById(campaignId).lean())!.status).toBe('muestra_cargada');
+    await request(env.app).post(`/api/campaigns/${campaignId}/sending/confirm`).set('Cookie', auditor).expect(200);
     await runScheduler(env.ctx);
     expect((await Campaign.findById(campaignId).lean())!.status).toBe('en_curso');
     await request(env.app).put(`/api/campaigns/${campaignId}`).set('Cookie', auditor).send(campaignInput()).expect(409);

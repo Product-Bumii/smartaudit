@@ -70,8 +70,14 @@ test('phase 2: scheduled audit, invitation link, interview on a phone with pause
   });
   await page.goto(`/campaigns/${id}`);
   await expect(page.getByTestId('campaign-status')).toHaveText('Muestra cargada');
-  await expect(page.getByTestId('scheduled-notice')).toBeVisible();
   await expect(page.getByTestId('launch')).toHaveCount(0);
+  // Nothing goes out until the auditor reviews the sends and presses «Guardar» at the bottom (decision 107).
+  await expect(page.getByTestId('sending-pending-notice')).toBeVisible();
+  await expect(page.getByTestId('sending-facts')).toContainText('25 personas');
+  await expect(page.getByTestId('sending-preview')).toBeVisible();
+  await page.getByTestId('sending-save').click();
+  await expect(page.getByTestId('sending-confirmed')).toBeVisible();
+  await expect(page.getByTestId('sending-pending-notice')).toHaveCount(0);
 
   // 2. The window opens (dev helper) → en curso, invitations sent.
   await page.request.post(`${API}/api/dev/campaigns/${id}/open-now`);
