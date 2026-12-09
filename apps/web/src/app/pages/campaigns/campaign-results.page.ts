@@ -29,6 +29,8 @@ const AGES = ['<30', '30-40', '41-50', '51-60', '>60'] as const;
         <div class="row-actions">
           <a mat-stroked-button [routerLink]="['/campaigns', id(), 'review']" data-testid="go-review">{{ 'results.goReview' | translate }}</a>
           <a mat-stroked-button [routerLink]="['/campaigns', id(), 'responses']">{{ 'results.goResponses' | translate }}</a>
+          <a mat-stroked-button [routerLink]="['/campaigns', id(), 'report']" data-testid="go-report">{{ 'report.title' | translate }}</a>
+          <button mat-flat-button type="button" [disabled]="downloading()" (click)="downloadExcel()" data-testid="download-excel">{{ 'report.downloadExcel' | translate }}</button>
         </div>
       }
     </div>
@@ -154,6 +156,7 @@ export class CampaignResultsPage implements OnInit {
   readonly results = signal<CampaignResultsDto | null>(null);
   /** The coordinator (aggregate access) does not see results, review or individual answers. */
   readonly denied = signal(false);
+  readonly downloading = signal(false);
   readonly sexes = SEXES;
   readonly ages = AGES;
 
@@ -163,6 +166,18 @@ export class CampaignResultsPage implements OnInit {
     } catch (e) {
       if (toApiFailure(e).status === 403) this.denied.set(true);
       else this.notify.error(e);
+    }
+  }
+
+  /** Excel (cambios 5 · componente 4): built by the API with the same calculation; the download is logged. */
+  async downloadExcel(): Promise<void> {
+    this.downloading.set(true);
+    try {
+      await this.api.download(`/campaigns/${this.id()}/export/xlsx`);
+    } catch (e) {
+      this.notify.error(e);
+    } finally {
+      this.downloading.set(false);
     }
   }
 

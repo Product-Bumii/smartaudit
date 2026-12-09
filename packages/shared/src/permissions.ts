@@ -25,6 +25,8 @@ export const ACTIONS = [
   'responses.viewIndividual',
   'responses.review',
   'report.manage',
+  /** Technical panel (cambios 5, decision 103): superadmins. */
+  'technical.view',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -43,6 +45,7 @@ const SUPER: readonly Action[] = [
   'responses.viewIndividual',
   'responses.review',
   'report.manage',
+  'technical.view',
 ];
 
 /** What an auditor does on the campaigns of the organizations assigned to them. */

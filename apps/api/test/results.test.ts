@@ -192,8 +192,9 @@ describe('individual answers and open comments (bloque 2)', () => {
   it('open answers are listed apart, without demographics', async () => {
     const r = (await request(env.app).get(`/api/campaigns/${id}/comments`).set('Cookie', auditor).expect(200)).body;
     expect(r.questions.map((q: { code: string }) => q.code)).toEqual(['P14', 'P15', 'P10']);
-    expect([...r.questions[2].comments].sort()).toEqual(['Más flexibilidad en verano', 'Sin más comentarios.', 'Todo bien']);
-    expect([...r.questions[0].comments].sort()).toEqual(['Nada que añadir.', 'Nada que añadir.', 'Sin más comentarios.']);
+    const originals = (q: { comments: { original: string }[] }) => q.comments.map((c) => c.original).sort();
+    expect(originals(r.questions[2])).toEqual(['Más flexibilidad en verano', 'Sin más comentarios.', 'Todo bien']);
+    expect(originals(r.questions[0])).toEqual(['Nada que añadir.', 'Nada que añadir.', 'Sin más comentarios.']);
     expect(JSON.stringify(r)).not.toMatch(/sex|ageBand|workCenter/);
     expect(await AuditLog.exists({ action: 'responses.comments.view', resourceId: id })).toBeTruthy();
   });

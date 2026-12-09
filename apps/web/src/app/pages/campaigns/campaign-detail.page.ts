@@ -202,6 +202,7 @@ const EDITABLE: CampaignStatus[] = ['borrador', 'muestra_cargada'];
               <a mat-flat-button [routerLink]="['/campaigns', c.id, 'results']" data-testid="open-results">{{ 'results.title' | translate }}</a>
               <a mat-stroked-button [routerLink]="['/campaigns', c.id, 'review']" data-testid="open-review">{{ 'review.title' | translate }}</a>
               <a mat-stroked-button [routerLink]="['/campaigns', c.id, 'responses']" data-testid="open-responses">{{ 'responses.title' | translate }}</a>
+              <a mat-stroked-button [routerLink]="['/campaigns', c.id, 'report']" data-testid="open-report">{{ 'report.title' | translate }}</a>
             </div>
           </section>
         }

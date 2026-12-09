@@ -6,9 +6,10 @@
  * - temperature 0, bounded output and a timeout. Errors never include the API key or the prompt.
  */
 import type { Language } from '@smartaudit/shared';
-import type { Classification, ClassifyContext, ConversationTurn, FollowUpRequest, LlmCallMeta, LlmProvider, QuestionPayload } from './index';
+import type { Classification, ClassifyContext, ConversationTurn, FollowUpRequest, LlmCallMeta, LlmProvider, LlmUsage, QuestionPayload, SummarizeInput } from './index';
 import { questionWithHint } from './clarification';
 import { CLASSIFY_ANSWER, FOLLOW_UP, FOLLOW_UP_TASKS, PHRASE_QUESTION, PROMPT_VERSION } from './prompts/m1-v2';
+import { ANONYMIZE_COMMENT, REPORT_PROMPT_VERSION, SUMMARIZE } from './prompts/report-v1';
 
 export interface GeminiOptions {
   apiKey: string;
@@ -55,7 +56,14 @@ export class GeminiError extends Error {
 interface GenerateResponse {
   candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
   promptFeedback?: { blockReason?: string };
+  usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
 }
+
+/** Tokens billed for one call (thinking tokens are billed as output). */
+const usageOf = (body: GenerateResponse): LlmUsage => ({
+  inputTokens: body.usageMetadata?.promptTokenCount ?? 0,
+  outputTokens: (body.usageMetadata?.candidatesTokenCount ?? 0) + (body.usageMetadata?.thoughtsTokenCount ?? 0),
+});
 
 export class GeminiLlmProvider implements LlmProvider {
   readonly name = 'gemini';
@@ -72,8 +80,8 @@ export class GeminiLlmProvider implements LlmProvider {
     this.fetchImpl = options.fetchImpl ?? fetch;
   }
 
-  /** One `generateContent` call; returns the text of the first candidate. */
-  private async generate(prompt: string, opts: { json?: boolean; maxOutputTokens: number }): Promise<string> {
+  /** One `generateContent` call; returns the text of the first candidate and the tokens used. */
+  private async generate(prompt: string, opts: { json?: boolean; maxOutputTokens: number; timeoutMs?: number }): Promise<{ text: string; usage: LlmUsage }> {
     let res: Response;
     try {
       res = await this.fetchImpl(`${this.baseUrl}/models/${encodeURIComponent(this.options.model)}:generateContent`, {
@@ -91,7 +99,7 @@ export class GeminiLlmProvider implements LlmProvider {
             ...(opts.json ? { responseMimeType: 'application/json', responseSchema: CLASSIFICATION_SCHEMA } : {}),
           },
         }),
-        signal: AbortSignal.timeout(this.timeoutMs),
+        signal: AbortSignal.timeout(opts.timeoutMs ?? this.timeoutMs),
       });
     } catch (err) {
       throw new GeminiError(`Gemini request failed: ${(err as Error).name}`);
@@ -101,12 +109,12 @@ export class GeminiLlmProvider implements LlmProvider {
     if (body.promptFeedback?.blockReason) throw new GeminiError(`Gemini blocked the prompt: ${body.promptFeedback.blockReason}`);
     const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('').trim();
     if (!text) throw new GeminiError(`Gemini returned no text (${body.candidates?.[0]?.finishReason ?? 'no candidate'})`);
-    return text;
+    return { text, usage: usageOf(body) };
   }
 
   async phraseQuestion(q: QuestionPayload) {
-    const text = await this.generate(fill(PHRASE_QUESTION, { language: LANGUAGE_NAMES[q.language], question: q.text }), { maxOutputTokens: 1024 });
-    return { text, ...this.meta };
+    const { text, usage } = await this.generate(fill(PHRASE_QUESTION, { language: LANGUAGE_NAMES[q.language], question: q.text }), { maxOutputTokens: 1024 });
+    return { text, ...this.meta, usage };
   }
 
   async classifyAnswer(q: QuestionPayload, answer: string, context?: ClassifyContext): Promise<Classification & LlmCallMeta> {
@@ -118,7 +126,7 @@ export class GeminiLlmProvider implements LlmProvider {
       thread: threadText(context?.thread ?? []),
       answer,
     });
-    const raw = await this.generate(prompt, { json: true, maxOutputTokens: 1024 });
+    const { text: raw, usage } = await this.generate(prompt, { json: true, maxOutputTokens: 1024 });
     let parsed: unknown;
     try {
       parsed = JSON.parse(raw);
@@ -131,7 +139,7 @@ export class GeminiLlmProvider implements LlmProvider {
       parsed = items.find((x) => x?.status === 'classified') ?? items.find((x) => x?.status !== 'off_topic') ?? items[0];
     }
     // Validated with Zod by the caller (parseClassification); an invalid shape counts as a failed attempt.
-    return { ...(parsed as Classification), ...this.meta };
+    return { ...(parsed as Classification), ...this.meta, usage };
   }
 
   async phraseClarification(q: QuestionPayload, request: FollowUpRequest) {
@@ -146,17 +154,25 @@ export class GeminiLlmProvider implements LlmProvider {
       thread: threadText(request.thread),
       answer: request.answer,
     });
-    const text = await this.generate(prompt, { maxOutputTokens: 1024 });
-    return { text, ...this.meta };
+    const { text, usage } = await this.generate(prompt, { maxOutputTokens: 1024 });
+    return { text, ...this.meta, usage };
   }
 
-  // TODO(Fase 3): synthesis (7.3) from computed tables and anonymized comments.
-  async summarize(_input: { tables: unknown; comments: string[] }): Promise<{ text: string } & LlmCallMeta> {
-    throw new GeminiError('summarize is built in Phase 3');
+  /** Synthesis 7.3 (decision 102): from the calculated tables and the anonymized comments only. */
+  async summarize(input: SummarizeInput): Promise<{ text: string } & LlmCallMeta> {
+    const c = input.context;
+    const prompt = fill(SUMMARIZE, {
+      context: `norma ${c.norm}; auditoría ${c.auditType}; ${c.completed} entrevistas completadas${c.excellence ? '; postula o mantiene excelencia' : ''}${c.wellbeing ? '; incluye el componente de Bienestar' : ''}`,
+      tables: JSON.stringify(input.tables.map((t) => ({ ...t, options: t.options.map((o) => ({ label: o.label, count: o.count, percent: o.percent === null ? 'fuera de la base' : `${String(o.percent).replace('.', ',')} %` })) }))),
+      comments: input.comments.flatMap((q) => q.texts.map((t) => `[${q.code}] ${t.replace(/\s+/g, ' ')}`)).join('\n') || '(none)',
+    });
+    const { text, usage } = await this.generate(prompt, { maxOutputTokens: 4096, timeoutMs: 60_000 });
+    return { text, model: this.options.model, promptVersion: REPORT_PROMPT_VERSION, usage };
   }
 
-  // TODO(Fase 3): comment anonymization.
-  async anonymizeComment(_comment: string, _language: Language): Promise<{ text: string } & LlmCallMeta> {
-    throw new GeminiError('anonymizeComment is built in Phase 3');
+  /** Anonymization of one comment (decision 101); the service checks the result with `safeAnonymization`. */
+  async anonymizeComment(comment: string, _language: Language): Promise<{ text: string } & LlmCallMeta> {
+    const { text, usage } = await this.generate(fill(ANONYMIZE_COMMENT, { comment }), { maxOutputTokens: 2048 });
+    return { text, model: this.options.model, promptVersion: REPORT_PROMPT_VERSION, usage };
   }
 }

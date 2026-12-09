@@ -193,3 +193,18 @@ conversada (decisiones 90–93).
 | Nueva / editar auditoría (Fase 1 · 16 y 17; cambios #3 · 02 y 03) | Bajo el máximo, «Permitido: entre 20 y 30»; con un máximo por encima, el error «El máximo no puede superar 30 entrevistas: el mínimo (20) más un 50 %». La captura 03 de cambios #3 (máximo 30 con mínimo 20) sigue siendo válida |
 | Configuración → Ajustes (superadmin) | Nuevo campo «Máximo de entrevistas: % sobre el mínimo» (50 %) |
 
+
+## 8 · Cambios 5 (Fase 3): Excel, anonimización, síntesis 7.3 y panel técnico (09/12/2026)
+
+**Pantallas nuevas o que cambian:**
+
+| Pantalla | Qué mostrar |
+|---|---|
+| Ficha de la auditoría | La sección «Resultados y revisión» suma el botón «Síntesis (7.3)» |
+| Resultados | Botones «Síntesis (7.3)» y «Descargar Excel» |
+| Respuestas individuales → respuestas abiertas | Barra de anonimización (pendientes, anonimizar, volver a anonimizar), cada comentario con su versión anonimizada, los marcadores resaltados, el método, el texto original desplegable y «Corregir» |
+| Síntesis (7.3), nueva | Bloqueo por respuestas pendientes; generar con IA; «pendiente de contraste»; aviso de cifras que no están en las tablas; aprobar; versiones; aviso de síntesis desactualizada |
+| Panel técnico, nuevo (superadmins) | Totales frente a los criterios, repreguntas por motivo, usos de la IA, tabla por auditoría y precios |
+| Menú de superadmins | Nueva entrada «Panel técnico» |
+
+**Hecho (09/12/2026):** capturas en `cambios-5/<componente>/img/` (guion `e2e/presentation/cambios5.spec.ts`) y un `informe.md` por componente.

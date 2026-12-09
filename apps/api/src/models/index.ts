@@ -4,7 +4,7 @@ export * from './campaign';
 
 import { AuditEntity, AuditLog, MagicLinkToken, Organization, Settings, User } from './core';
 import { Questionnaire, SamplingTable } from './configuration';
-import { Campaign, Interview, ParticipantContact, Report, Respondent } from './campaign';
+import { Campaign, Interview, LlmUsageRecord, ParticipantContact, Report, Respondent } from './campaign';
 
 export const ALL_MODELS = [
   AuditEntity,
@@ -18,6 +18,7 @@ export const ALL_MODELS = [
   Respondent,
   Interview,
   Report,
+  LlmUsageRecord,
   AuditLog,
   Settings,
 ];

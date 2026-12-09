@@ -37,6 +37,8 @@ import type { HydratedDocument } from 'mongoose';
 import type { AppContext } from '../context';
 import { conflict, unprocessable } from '../lib/errors';
 import { Interview, Respondent, getSettings, type CampaignDoc } from '../models';
+import { metered } from '../lib/llm-usage';
+import { anonymizeInterviewComments } from './anonymization';
 import { closeIfMaximumReached } from './campaigns';
 
 type InterviewDoc = HydratedDocument<InstanceType<typeof Interview>>;
@@ -61,6 +63,8 @@ interface MessageRecord {
   kind: InterviewMessageView['kind'];
   text: string;
   questionCode: string | null;
+  /** Follow-ups only: why it was asked (technical panel). */
+  reason?: string | null;
   at: Date;
 }
 
@@ -123,7 +127,8 @@ async function askNext(ctx: AppContext, i: InterviewDoc, c: CampaignDoc): Promis
   } else {
     try {
       const payload = questionPayload(next, language);
-      text = safePhrasing(official, (await ctx.llm.phraseQuestion(payload)).text, payload.options.map((o) => o.label));
+      const phrased = await metered(ctx, c._id, 'phrase', () => ctx.llm.phraseQuestion(payload));
+      text = safePhrasing(official, phrased.text, payload.options.map((o) => o.label));
     } catch (err) {
       ctx.logger.warn({ err: (err as Error).message, question: next.code }, 'phrasing failed, official text used');
     }
@@ -186,13 +191,14 @@ const threadOf = (i: InterviewDoc, questionCode: string): ConversationTurn[] =>
 /** Classification by the AI: validated with the schema, retried once, `null` if still invalid. */
 async function classify(
   ctx: AppContext,
+  campaignId: unknown,
   payload: QuestionPayload,
   text: string,
   context: { thread: ConversationTurn[]; proposedCodes?: string[] },
 ): Promise<{ c: TextClassification | null; model: string | null }> {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const raw = await ctx.llm.classifyAnswer(payload, text, context);
+      const raw = await metered(ctx, campaignId, 'classify', () => ctx.llm.classifyAnswer(payload, text, context));
       const parsed = parseClassification(raw);
       if (parsed) return { c: parsed, model: raw.model };
       // Only the shape is logged, never the content (it may contain the participant's words).
@@ -232,7 +238,7 @@ export async function answerInterview(
       outcome = resolveTextAnswer(current, input.text, null, clarificationsUsed, 1);
     } else {
       if (looksLikeInstructions(input.text)) classification = OFF_TOPIC;
-      else ({ c: classification, model } = await classify(ctx, payload, redactIdentifiers(input.text), { thread, proposedCodes: pendingProposal }));
+      else ({ c: classification, model } = await classify(ctx, c._id, payload, redactIdentifiers(input.text), { thread, proposedCodes: pendingProposal }));
       const { confidenceThreshold } = await getSettings();
       outcome = resolveTextAnswer(current, input.text, classification, clarificationsUsed, confidenceThreshold);
     }
@@ -281,7 +287,7 @@ export async function answerInterview(
     let text = fallback;
     try {
       const answer = redactIdentifiers(input.kind === 'text' ? input.text : '');
-      const phrased = (await ctx.llm.phraseClarification(payload, { reason, answer, thread, proposedCodes })).text;
+      const phrased = (await metered(ctx, c._id, 'follow_up', () => ctx.llm.phraseClarification(payload, { reason, answer, thread, proposedCodes }))).text;
       text = safeClarification(fallback, phrased, payload.options.map((o) => o.label), {
         proposedLabels: proposedCodes.map((c) => payload.options.find((o) => o.code === c)?.label ?? c),
         sources: [payload.text, payload.answerHint ?? '', payload.explanation ?? '', payload.help ?? ''],
@@ -291,7 +297,7 @@ export async function answerInterview(
     } catch (err) {
       ctx.logger.warn({ err: (err as Error).message, question: current.code }, 'clarification failed, default used');
     }
-    messagesOf(i).push({ role: 'assistant', kind: 'clarification', text, questionCode: current.code, at: ctx.now() });
+    messagesOf(i).push({ role: 'assistant', kind: 'clarification', text, questionCode: current.code, reason, at: ctx.now() });
   } else {
     record({ ...outcome.answer, optionCodes: outcome.answer.optionCodes.length ? outcome.answer.optionCodes : outcome.answer.status === 'abstained' ? [ABSTENTION_CODE] : [] });
   }
@@ -307,6 +313,8 @@ export async function answerInterview(
   if (completed) {
     await Respondent.updateOne({ _id: i.respondentId }, { $set: { status: 'completed', completedAt: ctx.now() } });
     await closeIfMaximumReached(ctx, String(c._id));
+    // Open comments are anonymized in the background (decision 101); the auditor can run it again later.
+    void anonymizeInterviewComments(ctx, c, String(i._id)).catch((err) => ctx.logger.warn({ err: (err as Error).message }, 'comment anonymization failed'));
   }
   return toStateDto(i, c, next);
 }

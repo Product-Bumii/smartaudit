@@ -120,6 +120,7 @@ export class ShellComponent {
       { path: '/admin/audit-entities', label: 'nav.auditEntities' },
       { path: '/campaigns', label: 'nav.campaigns' },
       { path: '/admin/config', label: 'nav.config' },
+      { path: '/admin/technical', label: 'nav.technical' },
     ];
   });
 }

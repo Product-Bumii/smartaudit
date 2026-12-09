@@ -12,6 +12,7 @@ import { configRouter } from './routes/config';
 import { auditEntitiesRouter } from './routes/audit-entities';
 import { assignedOrganizationsRouter, organizationsRouter } from './routes/organizations';
 import { participantRouter } from './routes/participant';
+import { technicalRouter } from './routes/technical';
 import { runScheduler } from './services/scheduler';
 import { Campaign } from './models';
 
@@ -54,6 +55,7 @@ export function createApp(ctx: AppContext) {
   app.use('/api/assigned-organizations', requireAuth, assignedOrganizationsRouter(ctx));
   app.use('/api/config', requireAuth, configRouter(ctx));
   app.use('/api/campaigns', requireAuth, campaignsRouter(ctx));
+  app.use('/api/technical', requireAuth, technicalRouter(ctx));
   // Public: participants have no account.
   app.use('/api/participant', participantRouter(ctx));
 

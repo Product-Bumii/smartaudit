@@ -183,7 +183,7 @@ export function configRouter(_ctx: AppContext): Router {
   });
   r.put('/settings', async (req, res) => {
     const input = settingsUpdateSchema.parse(req.body);
-    const technical = ['confidenceThreshold', 'llmProvider', 'retention'] as const;
+    const technical = ['confidenceThreshold', 'llmProvider', 'llmPricing', 'retention'] as const;
     if (technical.some((k) => input[k] !== undefined) && !can(req.user!.role, 'settings.technical')) throw forbidden();
     await getSettings();
     const item = await Settings.findOneAndUpdate({ key: 'global' }, { $set: { ...input, updatedBy: req.user!.id } }, { new: true });

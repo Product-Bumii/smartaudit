@@ -1,14 +1,15 @@
 /**
  * LLM provider interface (section 5.5). The AI is bounded: it phrases questions (buttons questionnaires),
  * classifies answers and writes the follow-ups the engine asks for (at most 2 per question in the
- * conversational questionnaire, decision 91). Order, conditions, limits and calculations are deterministic code.
+ * conversational questionnaire, decision 91), anonymizes open comments and drafts the 7.3 synthesis from the
+ * calculated tables (cambios 5). Order, conditions, limits and calculations are deterministic code.
  *
  * Adapters: `mock` (deterministic, development and tests) and `gemini` (Google Gemini, decision 83),
  * chosen with the `LLM_PROVIDER` env var.
  * Prompts are versioned in ./prompts.
  */
 import { z } from 'zod';
-import type { FollowUpReason, Language, QuestionType } from '@smartaudit/shared';
+import type { FollowUpReason, Language, QuestionType, SynthesisQuestion } from '@smartaudit/shared';
 
 /** What the AI may see: question text, options and the participant answer. Never identifiers. */
 export interface QuestionPayload {
@@ -53,9 +54,25 @@ export const classificationSchema = z.object({
 });
 export type Classification = z.infer<typeof classificationSchema>;
 
+/** Tokens of one call (the technical panel estimates the cost from them; decision 103). */
+export interface LlmUsage {
+  inputTokens: number;
+  outputTokens: number;
+  /** The mock provider estimates them from the length of the texts. */
+  estimated?: boolean;
+}
+
 export interface LlmCallMeta {
   model: string;
   promptVersion: string;
+  usage?: LlmUsage;
+}
+
+/** What the synthesis (7.3) is written from: calculated tables and anonymized comments only (decision 102). */
+export interface SummarizeInput {
+  context: { norm: string; auditType: string; excellence: boolean; wellbeing: boolean; completed: number };
+  tables: SynthesisQuestion[];
+  comments: { code: string; question: string; texts: string[] }[];
 }
 
 export interface LlmProvider {
@@ -63,7 +80,7 @@ export interface LlmProvider {
   phraseQuestion(q: QuestionPayload): Promise<{ text: string } & LlmCallMeta>;
   classifyAnswer(q: QuestionPayload, answer: string, context?: ClassifyContext): Promise<Classification & LlmCallMeta>;
   phraseClarification(q: QuestionPayload, request: FollowUpRequest): Promise<{ text: string } & LlmCallMeta>;
-  summarize(input: { tables: unknown; comments: string[] }): Promise<{ text: string } & LlmCallMeta>;
+  summarize(input: SummarizeInput): Promise<{ text: string } & LlmCallMeta>;
   anonymizeComment(comment: string, language: Language): Promise<{ text: string } & LlmCallMeta>;
 }
 
@@ -74,6 +91,7 @@ export { MockLlmProvider, matchOptions, normalize } from './mock';
 export { RecordingLlmProvider, type RecordedCall } from './recording';
 export { defaultClarification, questionWithHint } from './clarification';
 export { PROMPT_VERSION } from './prompts/m1-v2';
+export { REPORT_PROMPT_VERSION } from './prompts/report-v1';
 
 /** Parses and validates a raw model output; `null` if it does not match the schema. */
 export function parseClassification(raw: unknown): Classification | null {

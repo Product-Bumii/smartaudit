@@ -17,3 +17,6 @@ export * from './search';
 export * from './interview';
 export * from './schedule';
 export * from './results';
+export * from './anonymize';
+export * from './synthesis';
+export * from './technical';

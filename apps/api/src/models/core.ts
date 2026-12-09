@@ -1,6 +1,6 @@
 /** auditEntities, organizations, users, magicLinkTokens, auditLogs, settings */
 import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
-import { DEFAULT_NORMS, ENTITY_STATUSES, LANGUAGES, ROLES } from '@smartaudit/shared';
+import { DEFAULT_LLM_PRICING, DEFAULT_NORMS, ENTITY_STATUSES, LANGUAGES, ROLES } from '@smartaudit/shared';
 
 /**
  * Audit entity (certification body such as ICONTEC, AENOR, SGS): master table managed by superadmins.
@@ -113,6 +113,12 @@ const settingsSchema = new Schema(
     /** The maximum of completed interviews may be at most this % above the minimum (F+f, decision 100). */
     maximumOverMinimumPercent: { type: Number, required: true, default: 50 },
     llmProvider: { type: String, required: true, default: 'mock' },
+    /** Prices to estimate the AI cost in the technical panel (decision 103). */
+    llmPricing: {
+      inputPerMillion: { type: Number, required: true, default: DEFAULT_LLM_PRICING.inputPerMillion },
+      outputPerMillion: { type: Number, required: true, default: DEFAULT_LLM_PRICING.outputPerMillion },
+      currency: { type: String, required: true, default: DEFAULT_LLM_PRICING.currency },
+    },
     mailFromName: { type: String, required: true, default: 'SmartAudit efr' },
     mailFromAddress: { type: String, required: true, default: 'no-reply@bumii.ai' },
     /** Daily sending cap (Google Workspace ≈ 2.000/day). Used by the worker from Phase 2. */

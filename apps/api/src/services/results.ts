@@ -12,7 +12,9 @@ import {
   needsReview,
   smallGroups,
   type ActivationContext,
+  type AnonymizationMethod,
   type AnswerReviewInput,
+  type CommentItemDto,
   type CampaignResultsDto,
   type CommentsDto,
   type Demographics,
@@ -26,9 +28,10 @@ import {
   type ReviewListDto,
 } from '@smartaudit/shared';
 import { Interview, Respondent, type CampaignDoc } from '../models';
+import { commentForReport, isComment } from './anonymization';
 
-const questionsOf = (c: CampaignDoc) => (c.questionnaireSnapshot?.questions ?? []) as Question[];
-const activationOf = (c: CampaignDoc): ActivationContext['campaign'] => ({
+export const questionsOf = (c: CampaignDoc) => (c.questionnaireSnapshot?.questions ?? []) as Question[];
+export const activationOf = (c: CampaignDoc): ActivationContext['campaign'] => ({
   auditType: c.m1Config!.auditType as ActivationContext['campaign']['auditType'],
   excellence: c.m1Config!.excellence,
   wellbeing: c.m1Config!.wellbeing ?? false,
@@ -43,6 +46,7 @@ interface StoredAnswer extends ResultAnswer {
   followUpReason?: string | null;
   clarificationsUsed?: number;
   review?: { decision?: ReviewDecision | null; optionCodes?: string[]; note?: string | null; reviewedAt?: Date | null } | null;
+  anonymized?: { text: string; method: AnonymizationMethod } | null;
 }
 interface StoredInterview {
   _id: unknown;
@@ -53,9 +57,9 @@ interface StoredInterview {
 }
 
 /** Stable order that is not the order of the interviews (nor of the sample file). */
-const shuffleKey = (campaignId: string, value: string) => createHash('sha256').update(`${campaignId}:${value}`).digest('hex');
+export const shuffleKey = (campaignId: string, value: string) => createHash('sha256').update(`${campaignId}:${value}`).digest('hex');
 
-async function completedInterviews(c: CampaignDoc) {
+export async function completedInterviews(c: CampaignDoc) {
   const interviews = (await Interview.find({ campaignId: c._id, state: 'completed' }).lean()) as unknown as StoredInterview[];
   const respondents = await Respondent.find({ _id: { $in: interviews.map((i) => i.respondentId) } }, { demographics: 1 }).lean();
   const demographics = new Map(respondents.map((r) => [String(r._id), r.demographics]));
@@ -150,7 +154,7 @@ export async function reviewAnswer(c: CampaignDoc, interviewId: string, question
 // ---------- Individual answers and open comments
 
 /** Demographic columns shown with the individual answers (never identifiers). */
-const DIMENSIONS = ['sex', 'ageBand', 'workCenter', 'jobType', 'seniorityBand', 'area', 'shifts', 'telework', 'dependents', 'rlpt'] as const;
+export const DIMENSIONS = ['sex', 'ageBand', 'workCenter', 'jobType', 'seniorityBand', 'area', 'shifts', 'telework', 'dependents', 'rlpt'] as const;
 
 export async function individualResponses(c: CampaignDoc): Promise<ResponsesDto> {
   const closed = questionsOf(c)
@@ -181,18 +185,65 @@ export async function individualResponses(c: CampaignDoc): Promise<ResponsesDto>
   };
 }
 
+/** Opaque reference of one comment: it lets the auditor correct it without linking the comments of one person. */
+const commentRef = (campaignId: string, interviewId: string, questionCode: string) => shuffleKey(campaignId, `${interviewId}:${questionCode}`).slice(0, 24);
+
 export async function openComments(c: CampaignDoc): Promise<CommentsDto> {
   const open = questionsOf(c)
     .filter((q) => q.type === 'free_text')
     .sort((a, b) => a.order - b.order);
+  const openSet = new Set(open.map((q) => q.code));
   const data = await completedInterviews(c);
-  return {
-    questions: open.map((q) => {
-      const comments = data
-        .flatMap(({ interview }) => interview.answers.filter((a) => a.questionCode === q.code && a.status === 'classified'))
-        .map((a) => (a.freeText ?? '').trim())
-        .filter(Boolean);
-      return { code: q.code, text: q.text, comments: comments.sort((x, y) => shuffleKey(String(c._id), x).localeCompare(shuffleKey(String(c._id), y))) };
-    }),
-  };
+  const campaignId = String(c._id);
+  let pendingAnonymization = 0;
+  const questions = open.map((q) => {
+    const comments: CommentItemDto[] = data.flatMap(({ interview }) =>
+      interview.answers
+        .filter((a) => a.questionCode === q.code && isComment(a, openSet))
+        .map((a) => {
+          if (!a.anonymized) pendingAnonymization++;
+          return {
+            ref: commentRef(campaignId, String(interview._id), q.code),
+            original: (a.freeText ?? '').trim(),
+            anonymized: a.anonymized?.text ?? null,
+            method: (a.anonymized?.method as AnonymizationMethod | undefined) ?? null,
+          };
+        }),
+    );
+    return { code: q.code, text: q.text, comments: comments.sort((x, y) => x.ref.localeCompare(y.ref)) };
+  });
+  return { questions, pendingAnonymization };
+}
+
+/** Anonymized comments for the synthesis and the exports, by question (never with demographics). */
+export async function reportComments(c: CampaignDoc): Promise<{ code: string; question: string; texts: string[] }[]> {
+  const open = questionsOf(c)
+    .filter((q) => q.type === 'free_text')
+    .sort((a, b) => a.order - b.order);
+  const openSet = new Set(open.map((q) => q.code));
+  const data = await completedInterviews(c);
+  return open.map((q) => ({
+    code: q.code,
+    question: q.text.es ?? '',
+    texts: data
+      .flatMap(({ interview }) => interview.answers.filter((a) => a.questionCode === q.code && isComment(a, openSet)).map((a) => ({ key: shuffleKey(String(c._id), `${String(interview._id)}:${q.code}`), text: commentForReport(a) })))
+      .sort((x, y) => x.key.localeCompare(y.key))
+      .map((x) => x.text),
+  }));
+}
+
+/** The auditor corrects the anonymized version of one comment (`edited`, never overwritten afterwards). */
+export async function editComment(c: CampaignDoc, ref: string, text: string, by: string, now: Date): Promise<boolean> {
+  const openSet = new Set(questionsOf(c).filter((q) => q.type === 'free_text').map((q) => q.code));
+  const interviews = (await Interview.find({ campaignId: c._id, state: 'completed' }, { answers: 1 }).lean()) as unknown as StoredInterview[];
+  for (const i of interviews) {
+    const a = i.answers.find((x) => isComment(x, openSet) && commentRef(String(c._id), String(i._id), x.questionCode) === ref);
+    if (!a) continue;
+    await Interview.updateOne(
+      { _id: i._id, 'answers.questionCode': a.questionCode },
+      { $set: { 'answers.$.anonymized': { text, method: 'edited', model: null, promptVersion: null, at: now, editedBy: by } } },
+    );
+    return true;
+  }
+  return false;
 }

@@ -2,7 +2,9 @@
 import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
 import {
   AGE_BANDS,
+  ANONYMIZATION_METHODS,
   ANSWER_STATUSES,
+  LLM_CALL_KINDS,
   CAMPAIGN_STATUSES,
   INTERVIEW_STATES,
   LANGUAGES,
@@ -195,6 +197,24 @@ const answerSchema = new Schema(
       optionCodes: { type: [String], default: undefined },
       note: { type: String, default: null },
     },
+    /**
+     * Open answers (P10, P14, P15): the version without identifying details that goes to the synthesis and the
+     * exports (cambios 5, decision 101). `edited` = corrected by the auditor.
+     */
+    anonymized: {
+      type: new Schema(
+        {
+          text: { type: String, required: true },
+          method: { type: String, enum: ANONYMIZATION_METHODS, required: true },
+          model: { type: String, default: null },
+          promptVersion: { type: String, default: null },
+          at: { type: Date, required: true },
+          editedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+        },
+        { _id: false },
+      ),
+      default: undefined,
+    },
   },
   { _id: false, timestamps: true },
 );
@@ -210,7 +230,8 @@ const interviewSchema = new Schema(
     state: { type: String, enum: INTERVIEW_STATES, required: true, default: 'not_started' },
     currentQuestionCode: { type: String, default: null },
     /** Conversation shown to the participant (assistant questions/clarifications and participant inputs). */
-    messages: { type: [{ _id: false, role: String, kind: String, text: String, questionCode: String, at: Date }], default: [] },
+    /** `reason`: why a follow-up was asked (question | confirm | ambiguous | off_topic), for the technical panel. */
+    messages: { type: [{ _id: false, role: String, kind: String, text: String, questionCode: String, reason: String, at: Date }], default: [] },
     answers: { type: [answerSchema], default: [] },
     llmModel: { type: String, default: null },
     promptVersion: { type: String, default: null },
@@ -223,7 +244,10 @@ interviewSchema.index({ respondentId: 1 }, { unique: true });
 interviewSchema.index({ campaignId: 1, state: 1 });
 export const Interview = model('Interview', interviewSchema);
 
-/** Report (Phase 3): computed tables, AI synthesis and edits. */
+/**
+ * Report (Phase 3): one version per AI synthesis (cambios 5, decision 102) with the tables it was written from,
+ * the AI original, every version saved by the auditor and the approval. Figures are never edited.
+ */
 const reportSchema = new Schema(
   {
     campaignId: { type: Schema.Types.ObjectId, ref: 'Campaign', required: true },
@@ -231,7 +255,13 @@ const reportSchema = new Schema(
     module: { type: String, enum: MODULES, required: true },
     version: { type: Number, required: true },
     tables: { type: Schema.Types.Mixed, default: null },
+    /** Hash of `tablesKey(results)`: if the tables change afterwards, the synthesis is outdated. */
+    tablesHash: { type: String, default: null },
+    commentsUsed: { type: Number, default: 0 },
     aiSynthesis: { type: String, default: null },
+    model: { type: String, default: null },
+    promptVersion: { type: String, default: null },
+    generatedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     editedSyntheses: { type: [{ _id: false, text: String, by: Schema.Types.ObjectId, at: Date }], default: [] },
     approvedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     approvedAt: { type: Date, default: null },
@@ -241,3 +271,24 @@ const reportSchema = new Schema(
 );
 reportSchema.index({ campaignId: 1, version: 1 }, { unique: true });
 export const Report = model('Report', reportSchema);
+
+/**
+ * One AI call (technical panel, decision 103): what it was for, the model and the tokens. Never any content.
+ * `interviewId` is only kept to count calls per interview; it does not link to a person.
+ */
+const llmUsageSchema = new Schema(
+  {
+    campaignId: { type: Schema.Types.ObjectId, ref: 'Campaign', default: null },
+    kind: { type: String, enum: LLM_CALL_KINDS, required: true },
+    provider: { type: String, required: true },
+    model: { type: String, default: null },
+    inputTokens: { type: Number, default: 0 },
+    outputTokens: { type: Number, default: 0 },
+    estimated: { type: Boolean, default: false },
+    ok: { type: Boolean, required: true },
+    at: { type: Date, required: true },
+  },
+  { collection: 'llmUsage' },
+);
+llmUsageSchema.index({ campaignId: 1, at: 1 });
+export const LlmUsageRecord = model('LlmUsage', llmUsageSchema);

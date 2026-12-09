@@ -143,7 +143,7 @@ test('a person without email opens the link from the codes file and enters the a
   await login(page, 'auditor2@auditoria.example');
   const options = await (await page.request.get('/api/campaigns/options')).json();
   const created = await page.request.post('/api/campaigns', {
-    data: { organizationId: options.organizations[0].id, reference: `Códigos ${run}`, norm: '1000-1', auditType: 'inicial', excellence: false, interviewStartDate: '2026-11-25', scopeSize: 40, languages: ['es', 'en', 'pt'] },
+    data: { organizationId: options.organizations[0].id, reference: `Códigos ${run}`, norm: '1000-1', auditType: 'inicial', excellence: false, interviewStartDate: '2027-03-03', scopeSize: 40, languages: ['es', 'en', 'pt'] },
   });
   const { campaign } = await created.json();
   const fs = await import('node:fs');
@@ -164,5 +164,6 @@ test('a person without email opens the link from the codes file and enters the a
   await page.getByTestId('access-code').fill(code.toLowerCase());
   await page.getByTestId('access-submit').click();
   await expect(page.getByTestId('code-ok')).toBeVisible();
-  await expect(page.getByTestId('not-open-yet')).toContainText('25 nov 2026');
+  // A date in the future, so the window has not opened yet whenever the test runs.
+  await expect(page.getByTestId('not-open-yet')).toContainText('3 mar 2027');
 });

@@ -41,6 +41,8 @@ export const routes: Routes = [
       { path: 'campaigns/:id/edit', canActivate: [roleGuard(...STAFF)], loadComponent: () => import('./pages/campaigns/campaign-form.page').then((m) => m.CampaignFormPage) },
       { path: 'campaigns/:id/results', canActivate: [roleGuard(...STAFF, ...SUPER)], loadComponent: () => import('./pages/campaigns/campaign-results.page').then((m) => m.CampaignResultsPage) },
       { path: 'campaigns/:id/review', canActivate: [roleGuard(...STAFF, ...SUPER)], loadComponent: () => import('./pages/campaigns/campaign-review.page').then((m) => m.CampaignReviewPage) },
+      { path: 'campaigns/:id/report', canActivate: [roleGuard(...STAFF, ...SUPER)], loadComponent: () => import('./pages/campaigns/campaign-report.page').then((m) => m.CampaignReportPage) },
+      { path: 'admin/technical', canActivate: [roleGuard(...SUPER)], loadComponent: () => import('./pages/admin/technical-panel.page').then((m) => m.TechnicalPanelPage) },
       { path: 'campaigns/:id/responses', canActivate: [roleGuard(...STAFF, ...SUPER)], loadComponent: () => import('./pages/campaigns/campaign-responses.page').then((m) => m.CampaignResponsesPage) },
       { path: 'campaigns/:id', canActivate: [roleGuard(...STAFF, ...SUPER)], loadComponent: () => import('./pages/campaigns/campaign-detail.page').then((m) => m.CampaignDetailPage) },
     ],

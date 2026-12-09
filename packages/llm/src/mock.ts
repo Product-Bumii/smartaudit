@@ -4,12 +4,23 @@
  * the participant asks what something means and confirmations («sí», «eso es») of a proposed interpretation,
  * and follows up with the default (approved) texts.
  */
-import type { Language } from '@smartaudit/shared';
-import type { Classification, ClassifyContext, FollowUpRequest, LlmCallMeta, LlmProvider, QuestionPayload } from './index';
+import { anonymizeByRules, type Language } from '@smartaudit/shared';
+import type { Classification, ClassifyContext, FollowUpRequest, LlmCallMeta, LlmProvider, LlmUsage, QuestionPayload, SummarizeInput } from './index';
 import { defaultClarification } from './clarification';
 import { PROMPT_VERSION } from './prompts/m1-v2';
+import { REPORT_PROMPT_VERSION } from './prompts/report-v1';
 
 const META: LlmCallMeta = { model: 'mock-1', promptVersion: PROMPT_VERSION };
+const REPORT_META: LlmCallMeta = { model: 'mock-1', promptVersion: REPORT_PROMPT_VERSION };
+
+/** The mock does not call any model: tokens are estimated (≈ 4 characters per token, plus the prompt). */
+const estimate = (input: unknown, output: string, promptTokens = 400): LlmUsage => ({
+  inputTokens: promptTokens + Math.ceil(JSON.stringify(input).length / 4),
+  outputTokens: Math.ceil(output.length / 4),
+  estimated: true,
+});
+
+const pct = (p: number | null) => (p === null ? '—' : `${String(p).replace('.', ',')} %`);
 
 export const normalize = (s: string): string =>
   s
@@ -111,12 +122,24 @@ export class MockLlmProvider implements LlmProvider {
     return { text: defaultClarification(q, request.reason, request.proposedCodes), ...META };
   }
 
-  // TODO(Fase 3): synthesis and comment anonymization (deterministic placeholders for now).
-  async summarize(_input?: { tables: unknown; comments: string[] }) {
-    return { text: '', ...META };
+  /**
+   * Deterministic synthesis for development and tests: one sentence per question with the most frequent option,
+   * figures copied from the tables (never calculated).
+   */
+  async summarize(input: SummarizeInput) {
+    const intro = `Se han realizado ${input.context.completed} entrevistas escritas asistidas por IA.`;
+    const lines = input.tables.map((t) => {
+      const top = [...t.options].filter((o) => o.percent !== null).sort((a, b) => b.count - a.count)[0];
+      return top ? `${t.code} · ${t.question} La respuesta más frecuente es «${top.label}» (${pct(top.percent)}, n = ${t.n}).` : `${t.code} · ${t.question} Sin respuestas válidas.`;
+    });
+    const comments = input.comments.reduce((n, q) => n + q.texts.length, 0);
+    const text = [intro, `Resultados: ${lines.join(' ')}`, ...(comments ? [`Comentarios de la plantilla: se han recogido ${comments} comentarios abiertos.`] : [])].join('\n\n');
+    return { text, ...REPORT_META, usage: estimate(input, text, 900) };
   }
 
+  /** Rules only (the real AI also catches names without a cue). */
   async anonymizeComment(comment: string, _language?: Language) {
-    return { text: comment, ...META };
+    const text = anonymizeByRules(comment).text;
+    return { text, ...REPORT_META, usage: estimate(comment, text, 300) };
   }
 }

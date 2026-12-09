@@ -8,6 +8,8 @@ import type { LocalizedText, QuestionActivationState } from './questionnaire';
 import type { CampaignResults, OptionResult, QuestionResult } from './results';
 import type { M1Config } from './modules';
 import type { SampleError, SmallGroup } from './sample-file';
+import type { AnonymizationMethod } from './anonymize';
+import type { LlmPricing, TechnicalMetrics } from './technical';
 
 export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
@@ -240,7 +242,87 @@ export interface ResponsesDto {
   smallGroups: SmallGroup[];
 }
 
+/** One open answer: the original words and the version that goes to the synthesis and the exports. */
+export interface CommentItemDto {
+  /** Opaque reference, only to correct the anonymized text (it does not link the comments of one person). */
+  ref: string;
+  original: string;
+  /** `null` while not anonymized yet (the exports then use the rules result). */
+  anonymized: string | null;
+  method: AnonymizationMethod | null;
+}
+
 /** Open answers, without demographics and not in interview order (P14–P15 «texto libre disociado»). */
 export interface CommentsDto {
-  questions: { code: string; text: LocalizedText; comments: string[] }[];
+  questions: { code: string; text: LocalizedText; comments: CommentItemDto[] }[];
+  /** Comments still without anonymization. */
+  pendingAnonymization: number;
+}
+
+export interface AnonymizeResultDto {
+  processed: number;
+  byMethod: Record<'rules' | 'ai', number>;
+  pendingAnonymization: number;
+}
+
+// ---------- Report: synthesis 7.3 (cambios 5, decision 102)
+
+export interface SynthesisVersionDto {
+  /** `ai` = the text written by the AI; `edit` = a version saved by the auditor. */
+  kind: 'ai' | 'edit';
+  text: string;
+  at: string;
+  by: string | null;
+}
+
+export interface ReportDto {
+  /** Report version (one per AI generation). */
+  version: number;
+  generatedAt: string;
+  model: string | null;
+  promptVersion: string | null;
+  /** Current text: the last version saved, or the AI text. */
+  text: string;
+  /** Every version, oldest first (the AI original is the first one). */
+  versions: SynthesisVersionDto[];
+  /** «Pendiente de contraste» until approved. */
+  status: 'pending_contrast' | 'approved';
+  approvedAt: string | null;
+  approvedBy: string | null;
+  /** The tables changed since it was written (e.g. a late review): it must be generated again. */
+  outdated: boolean;
+  /** Figures of the current text that are not in the tables. */
+  figureIssues: string[];
+  comments: number;
+}
+
+export interface ReportStateDto {
+  report: ReportDto | null;
+  /** Earlier generations, newest first. */
+  history: { version: number; generatedAt: string; approved: boolean }[];
+  /** Why a synthesis cannot be generated now (`null` = it can). */
+  blockedBy: 'NO_COMPLETED_INTERVIEWS' | 'PENDING_REVIEW' | 'REPORT_ALREADY_GENERATED' | null;
+  pendingReview: number;
+  pendingAnonymization: number;
+  campaignStatus: CampaignStatus;
+}
+
+// ---------- Technical panel (cambios 5, decision 103)
+
+export interface TechnicalCampaignRow {
+  id: string;
+  reference: string | null;
+  organizationName: string;
+  auditEntityName: string | null;
+  status: CampaignStatus;
+  metrics: TechnicalMetrics;
+}
+
+export interface TechnicalPanelDto {
+  total: TechnicalMetrics;
+  campaigns: TechnicalCampaignRow[];
+  pricing: LlmPricing;
+  provider: string;
+  /** The mock provider does not report tokens: they are estimated from the length of the texts. */
+  estimatedTokens: boolean;
 }

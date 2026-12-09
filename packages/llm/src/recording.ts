@@ -3,7 +3,7 @@
  * (section 6, Fase 2: «ningún identificador enviado al proveedor de IA»).
  */
 import type { Language } from '@smartaudit/shared';
-import type { ClassifyContext, FollowUpRequest, LlmProvider, QuestionPayload } from './index';
+import type { ClassifyContext, FollowUpRequest, LlmProvider, QuestionPayload, SummarizeInput } from './index';
 
 export interface RecordedCall {
   method: 'phraseQuestion' | 'classifyAnswer' | 'phraseClarification' | 'summarize' | 'anonymizeComment';
@@ -30,7 +30,7 @@ export class RecordingLlmProvider implements LlmProvider {
     this.calls.push({ method: 'phraseClarification', payload: { q, request } });
     return this.inner.phraseClarification(q, request);
   }
-  summarize(input: { tables: unknown; comments: string[] }) {
+  summarize(input: SummarizeInput) {
     this.calls.push({ method: 'summarize', payload: input });
     return this.inner.summarize(input);
   }

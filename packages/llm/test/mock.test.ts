@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createLlmProvider, matchOptions, MockLlmProvider, parseClassification, questionWithHint, RecordingLlmProvider, type QuestionPayload } from '../src';
+import type { SummarizeInput } from '../src';
 
 const p5: QuestionPayload = {
   questionCode: 'P5',
@@ -75,9 +76,28 @@ describe('mock provider', () => {
     expect(questionWithHint({ ...p5, options: [] })).toBe(p5.text);
   });
 
-  it('phase 3 placeholders, factory and schema parsing', async () => {
-    expect((await llm.summarize()).text).toBe('');
-    expect((await llm.anonymizeComment('hola')).text).toBe('hola');
+  it('report: deterministic synthesis from the tables and anonymization by rules, with estimated tokens', async () => {
+    const input: SummarizeInput = {
+      context: { norm: '1000-1', auditType: 'inicial', excellence: false, wellbeing: false, completed: 3 },
+      tables: [
+        { code: 'P1', question: '¿Conoce el modelo?', multi: false, n: 3, abstentions: 0, options: [{ label: 'Sí', count: 2, percent: 66.7 }, { label: 'No', count: 1, percent: 33.3 }] },
+        { code: 'P8', question: '¿Ha mejorado?', multi: false, n: 0, abstentions: 1, options: [{ label: 'NS/NC', count: 1, percent: null }] },
+      ],
+      comments: [{ code: 'P10', question: 'Comentarios', texts: ['Bien', 'Mal'] }],
+    };
+    const s = await llm.summarize(input);
+    expect(s.text).toContain('Se han realizado 3 entrevistas');
+    expect(s.text).toContain('«Sí» (66,7 %, n = 3)');
+    expect(s.text).toContain('P8 · ¿Ha mejorado? Sin respuestas válidas.');
+    expect(s.text).toContain('2 comentarios abiertos');
+    expect(s).toMatchObject({ promptVersion: 'report-v1', usage: { estimated: true } });
+    expect((await llm.summarize({ ...input, comments: [] })).text).not.toContain('Comentarios');
+    const a = await llm.anonymizeComment('Me llamo Ana, ana@x.es');
+    expect(a.text).toBe('Me llamo [nombre], [correo]');
+    expect(a.usage!.outputTokens).toBeGreaterThan(0);
+  });
+
+  it('factory and schema parsing', async () => {
     expect(createLlmProvider().name).toBe('mock');
     expect(() => createLlmProvider('nope')).toThrow(/Unknown/);
     expect(parseClassification({ optionCodes: ['SI'], confidence: 1, status: 'classified', supportingQuote: '' })).not.toBeNull();
@@ -90,7 +110,7 @@ describe('mock provider', () => {
     await rec.phraseQuestion(p5);
     await rec.classifyAnswer(p5, 'siempre');
     await rec.phraseClarification(p5, { reason: 'ambiguous', answer: 'x', thread: [] });
-    await rec.summarize({ tables: {}, comments: [] });
+    await rec.summarize({ context: { norm: '1000-1', auditType: 'inicial', excellence: false, wellbeing: false, completed: 0 }, tables: [], comments: [] });
     await rec.anonymizeComment('c', 'es');
     expect(rec.name).toBe('mock');
     expect(rec.calls.map((c) => c.method)).toEqual(['phraseQuestion', 'classifyAnswer', 'phraseClarification', 'summarize', 'anonymizeComment']);

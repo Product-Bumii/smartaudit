@@ -134,6 +134,14 @@ export const settingsUpdateSchema = z.object({
   mailFromName: z.string().min(1).max(100).optional(),
   mailFromAddress: emailSchema.optional(),
   norms: z.array(z.string().min(1).max(20)).min(1).optional(),
+  /** Prices used to estimate the AI cost in the technical panel (decision 103). */
+  llmPricing: z
+    .object({
+      inputPerMillion: z.number().min(0).max(1000),
+      outputPerMillion: z.number().min(0).max(1000),
+      currency: z.string().trim().regex(/^[A-Z]{3}$/),
+    })
+    .optional(),
   retention: z
     .object({
       enabled: z.boolean(),
@@ -187,6 +195,13 @@ export const answerReviewSchema = z.object({
   note: z.string().trim().max(1000).optional(),
 });
 export type AnswerReviewInput = z.infer<typeof answerReviewSchema>;
+/** The auditor corrects the anonymized version of a comment (cambios 5, decision 101). */
+export const commentEditSchema = z.object({ text: z.string().trim().min(1).max(5000) });
+/** Anonymize the comments still without anonymization, or all of them again. */
+export const anonymizeQuerySchema = z.object({ all: z.enum(['true', 'false']).default('false') });
+/** The auditor's version of the 7.3 synthesis (decision 102). */
+export const synthesisEditSchema = z.object({ text: z.string().trim().min(1).max(20000) });
+
 export const reviewListQuerySchema = z.object({ state: z.enum(['pending', 'reviewed', 'all']).default('pending') });
 
 export const sampleUploadQuerySchema = z.object({ mode: z.enum(['replace', 'append']).default('replace') });

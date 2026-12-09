@@ -25,6 +25,10 @@ import {
   type CampaignStatus,
   type QuestionnaireLanguage,
   answerReviewSchema,
+  anonymizeQuerySchema,
+  commentEditSchema,
+  synthesisEditSchema,
+  type AnonymizeResultDto,
   objectIdSchema,
   reviewInputError,
   reviewListQuerySchema,
@@ -47,7 +51,10 @@ import {
   MANAGE,
   toCampaignDto,
 } from '../services/campaigns';
-import { campaignResults, individualResponses, openComments, reviewAnswer, reviewQueue } from '../services/results';
+import { campaignResults, editComment, individualResponses, openComments, reviewAnswer, reviewQueue } from '../services/results';
+import { anonymizeCampaignComments, pendingAnonymization } from '../services/anonymization';
+import { exportWorkbook } from '../services/export';
+import { approveSynthesis, generateSynthesis, reportState, saveSynthesis } from '../services/report';
 import { accessCodesFile, MAX_SAMPLE_FILE_BYTES, sampleSummary, sampleTemplateFile, uploadSample } from '../services/sample';
 
 /** Results, review and individual answers: lead auditor and superadmins. */
@@ -366,6 +373,73 @@ export function campaignsRouter(ctx: AppContext): Router {
     res.json(dto);
   });
 
+  // ---------------- Report: Excel, anonymization and synthesis 7.3 (cambios 5, decisions 101–104)
+
+  /** Anonymizes the open comments still without an anonymized version (`all=true`: again, except the auditor's edits). */
+  r.post('/:id/comments/anonymize', requireAction('responses.viewIndividual'), async (req, res) => {
+    const { campaign } = await findCampaignForUser(req.user as AuthUser, String(req.params.id), RESULTS_ACCESS);
+    if (campaign.status === 'informe_generado') throw conflict('REPORT_ALREADY_GENERATED');
+    const { all } = anonymizeQuerySchema.parse(req.query);
+    const c = campaign.toObject() as CampaignDoc;
+    const result = await anonymizeCampaignComments(ctx, c, { all: all === 'true' });
+    await audit(req, { action: 'responses.comments.anonymize', resourceType: 'campaign', resourceId: String(campaign._id), organizationId: String(campaign.organizationId), meta: { ...result.byMethod, all: all === 'true' } });
+    res.json({ ...result, pendingAnonymization: await pendingAnonymization(c) } satisfies AnonymizeResultDto);
+  });
+
+  /** The auditor corrects the anonymized version of one comment. */
+  r.put('/:id/comments/:ref', requireAction('responses.viewIndividual'), async (req, res) => {
+    const user = req.user as AuthUser;
+    const { campaign } = await findCampaignForUser(user, String(req.params.id), RESULTS_ACCESS);
+    if (campaign.status === 'informe_generado') throw conflict('REPORT_ALREADY_GENERATED');
+    const { text } = commentEditSchema.parse(req.body);
+    const ref = String(req.params.ref);
+    if (!/^[a-f0-9]{24}$/.test(ref)) throw notFound();
+    if (!(await editComment(campaign.toObject() as CampaignDoc, ref, text, user.id, ctx.now()))) throw notFound();
+    await audit(req, { action: 'responses.comments.edit', resourceType: 'campaign', resourceId: String(campaign._id), organizationId: String(campaign.organizationId) });
+    res.json({ ok: true });
+  });
+
+  /** Excel (section 5.6): summary, 7.1, 7.2, one row per person with demographics and codes, comments, legend. */
+  r.get('/:id/export/xlsx', requireAction('report.manage'), async (req, res) => {
+    const { campaign } = await findCampaignForUser(req.user as AuthUser, String(req.params.id), RESULTS_ACCESS);
+    const file = await exportWorkbook(campaign.toObject() as CampaignDoc, ctx.now());
+    await audit(req, { action: 'report.export', resourceType: 'campaign', resourceId: String(campaign._id), organizationId: String(campaign.organizationId), meta: { format: 'xlsx', rows: file.rows } });
+    sendFile(res, { body: file.body, contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', filename: file.filename });
+  });
+
+  /** Synthesis 7.3: current version, history and what blocks a new generation. */
+  r.get('/:id/report', requireAction('report.manage'), async (req, res) => {
+    const { campaign } = await findCampaignForUser(req.user as AuthUser, String(req.params.id), RESULTS_ACCESS);
+    res.json(await reportState(ctx, campaign.toObject() as CampaignDoc));
+  });
+
+  r.post('/:id/report/synthesis', requireAction('report.manage'), async (req, res) => {
+    const user = req.user as AuthUser;
+    const { campaign } = await findCampaignForUser(user, String(req.params.id), RESULTS_ACCESS);
+    const c = campaign.toObject() as CampaignDoc;
+    const version = await generateSynthesis(ctx, c, user.id);
+    await audit(req, { action: 'report.synthesis.generate', resourceType: 'campaign', resourceId: String(campaign._id), organizationId: String(campaign.organizationId), meta: { version } });
+    res.status(201).json(await reportState(ctx, c));
+  });
+
+  r.put('/:id/report/synthesis', requireAction('report.manage'), async (req, res) => {
+    const user = req.user as AuthUser;
+    const { campaign } = await findCampaignForUser(user, String(req.params.id), RESULTS_ACCESS);
+    const { text } = synthesisEditSchema.parse(req.body);
+    const c = campaign.toObject() as CampaignDoc;
+    const version = await saveSynthesis(c, text, user.id, ctx.now());
+    await audit(req, { action: 'report.synthesis.edit', resourceType: 'campaign', resourceId: String(campaign._id), organizationId: String(campaign.organizationId), meta: { version } });
+    res.json(await reportState(ctx, c));
+  });
+
+  r.post('/:id/report/approve', requireAction('report.manage'), async (req, res) => {
+    const user = req.user as AuthUser;
+    const { campaign } = await findCampaignForUser(user, String(req.params.id), RESULTS_ACCESS);
+    const c = campaign.toObject() as CampaignDoc;
+    const version = await approveSynthesis(c, user.id, ctx.now());
+    await audit(req, { action: 'report.synthesis.approve', resourceType: 'campaign', resourceId: String(campaign._id), organizationId: String(campaign.organizationId), meta: { version } });
+    res.json(await reportState(ctx, c));
+  });
+
   return r;
 }
-

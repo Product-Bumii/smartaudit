@@ -164,7 +164,8 @@ Todas las colecciones llevan `createdAt`, `updatedAt` y, si aplica, `organizatio
 | `interviews` | campaignId, respondentId, idioma, estado de la máquina de estados, mensajes, respuestas por pregunta (ver 5.5), versión de modelo y de prompt |
 | `reports` | campaignId, versión, tablas calculadas, síntesis IA original, síntesis editada, aprobada por, archivos generados |
 | `auditLogs` | actor, acción, recurso, fecha, IP |
-| `settings` | umbrales (confianza mínima), proveedor de IA, retención (desactivada), remitente de correo |
+| `settings` | umbrales (confianza mínima), proveedor de IA, precios de la IA para el panel técnico, retención (desactivada), remitente de correo |
+| `llmUsage` | una fila por llamada a la IA: auditoría, uso, modelo, tokens y si falló. **Nunca contenido** (decisión 103) |
 
 Reglas:
 - **El correo nunca se guarda junto a las respuestas.** El vínculo `participantContacts` ↔ `respondents` solo se usa para enviar invitaciones y recordatorios y para marcar el estado.
@@ -322,15 +323,17 @@ Reglas duras:
 - Sección 7.1: número de entrevistas por modalidad (nueva modalidad «Entrevista escrita asistida por IA»), distribución por tramo de edad y sexo.
 - El informe se genera siempre en español, aunque las entrevistas se hayan respondido en otros idiomas (los códigos internos son los mismos).
 
-**Vista del auditor:** tablas agregadas, cola de respuestas dudosas y respuestas individuales ligadas a sus demográficos (nunca al correo). *(Construido en «cambios 4», bloques 1 y 2, decisiones 94–97: el auditor decide código, abstención o «sin respuesta válida»; las respuestas abiertas, incluida P10, se muestran aparte sin demográficos hasta que haya anonimización.)* Mostrar aviso de confidencialidad al abrir respuestas individuales y registrar cada acceso. Advertir cuando un grupo demográfico tenga menos de 3 personas, por riesgo de reidentificación.
+**Vista del auditor:** tablas agregadas, cola de respuestas dudosas y respuestas individuales ligadas a sus demográficos (nunca al correo). *(Construido en «cambios 4», bloques 1 y 2, decisiones 94–97: el auditor decide código, abstención o «sin respuesta válida»; las respuestas abiertas, incluida P10, se muestran aparte sin demográficos; desde «Cambios 5», decisión 101, con su versión anonimizada —reglas en código y después la IA, con guarda— que el auditor puede corregir.)* Mostrar aviso de confidencialidad al abrir respuestas individuales y registrar cada acceso. Advertir cuando un grupo demográfico tenga menos de 3 personas, por riesgo de reidentificación.
 
 **Listados:** las listas de organizaciones (superadmins, coordinador y auditor) y de auditorías se buscan, filtran, ordenan y paginan en el servidor (cientos de organizaciones, decenas por coordinador, miles de auditorías): búsqueda sin mayúsculas ni acentos, filtros por entidad de auditoría y estado, auditorías abiertas/cerradas o por estado, 25 filas por página.
 
 **Vista del coordinador (COORDINATOR):** solo avance agregado (% de completadas frente al mínimo), sin desglose por persona ni respuestas.
 
-**Síntesis IA:** la IA redacta la síntesis cualitativa (7.3) **a partir de las tablas ya calculadas y de los comentarios anonimizados**, marcada como «pendiente de contraste». El auditor la edita en la plataforma; se guardan el texto original de la IA, cada versión editada y la aprobación. Los porcentajes no son editables.
+**Síntesis IA:** la IA redacta la síntesis cualitativa (7.3) **a partir de las tablas ya calculadas y de los comentarios anonimizados**, marcada como «pendiente de contraste». El auditor la edita en la plataforma; se guardan el texto original de la IA, cada versión editada y la aprobación. Los porcentajes no son editables. *(Construido en «Cambios 5», decisión 102: no se genera con respuestas pendientes de revisión; si las tablas cambian después, queda desactualizada y no se aprueba; las cifras que no están en las tablas se señalan.)*
 
-**Exportaciones:** Word (formato de la plantilla ed6, secciones 7.1 a 7.3), Excel (tabulación por persona con demográficos y códigos, más hojas de resultados) y PDF (convertido desde el Word). Todas con «powered by Bumii».
+**Panel técnico** (superadmins, «Cambios 5», decisión 103): finalización, duración mediana, repreguntas, respuestas a revisión y uso y coste estimado de la IA por auditoría y en total, frente a los criterios de aceptación. Cada llamada a la IA se registra en `llmUsage` sin contenido.
+
+**Exportaciones:** Word (formato de la plantilla ed6, secciones 7.1 a 7.3), Excel (tabulación por persona con demográficos y códigos, más hojas de resultados; construido en «Cambios 5», decisión 104) y PDF (convertido desde el Word). Todas con «powered by Bumii».
 
 ### 5.7 Internacionalización
 
