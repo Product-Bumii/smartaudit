@@ -23,7 +23,7 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM_NAME: z.string().default('SmartAudit efr'),
-  MAIL_FROM_ADDRESS: z.string().default('no-reply@bumii.ai'),
+  MAIL_FROM_ADDRESS: z.string().default('info@bumii.ai'),
   COOKIE_SECURE: bool.optional(),
   TRUST_PROXY: bool.default(false),
   ENABLE_DEV_OUTBOX: bool.default(false),
@@ -89,7 +89,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     emailHashKey: e.EMAIL_HASH_KEY,
     mail: {
       provider: e.MAIL_PROVIDER,
-      smtp: { host: e.SMTP_HOST, port: e.SMTP_PORT, secure: e.SMTP_SECURE, user: e.SMTP_USER, pass: e.SMTP_PASS },
+      // Google shows app passwords in groups of four ("abcd efgh ijkl mnop"); they never contain spaces.
+      smtp: { host: e.SMTP_HOST, port: e.SMTP_PORT, secure: e.SMTP_SECURE, user: e.SMTP_USER || undefined, pass: e.SMTP_HOST === 'smtp.gmail.com' ? e.SMTP_PASS?.replace(/\s+/g, '') : e.SMTP_PASS },
       from: { name: e.MAIL_FROM_NAME, address: e.MAIL_FROM_ADDRESS },
     },
     cookieSecure: e.COOKIE_SECURE ?? isDeployed,

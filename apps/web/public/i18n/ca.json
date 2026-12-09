@@ -175,7 +175,20 @@
     "norms": "Normes disponibles",
     "normsHint": "Separades per comes, p. ex. 1000-1, 1000-2",
     "maximumOverMinimum": "Màxim d’entrevistes: % sobre el mínim",
-    "maximumOverMinimumHint": "L’auditor/a pot fixar com a màxim el mínim de la taula més aquest percentatge (50 % → amb mínim 30, màxim 45)."
+    "maximumOverMinimumHint": "L’auditor/a pot fixar com a màxim el mínim de la taula més aquest percentatge (50 % → amb mínim 30, màxim 45).",
+    "mail": {
+      "title": "Correu",
+      "smtp": "Aquest servidor envia per SMTP a través de {{host}} amb el compte {{user}}.",
+      "noPassword": "Falta la contrasenya SMTP al servidor: els correus no sortiran.",
+      "disabled": "En aquest servidor l'enviament de correu està desactivat: els enllaços d'accés es mostren a la pantalla.",
+      "memory": "Entorn de desenvolupament: els correus es guarden a la memòria i no s'envien.",
+      "senderNote": "Amb Google Workspace, l'adreça del remitent ha de ser la del compte SMTP o un àlies seu; si no, Google posa la del compte.",
+      "testTo": "Enviar un correu de prova a",
+      "testSend": "enviar prova",
+      "testSent": "Correu enviat. Revisa la safata d'entrada (i el correu brossa).",
+      "testSkipped": "No s'ha enviat: és una adreça de prova (.example, .test…) o l'enviament està desactivat en aquest servidor.",
+      "testFailed": "No s'ha pogut enviar:"
+    }
   },
   "campaigns": {
     "title": "Auditories",

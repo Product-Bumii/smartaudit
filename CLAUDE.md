@@ -277,7 +277,7 @@ Validación: errores por fila (correo inválido, duplicado, campo obligatorio va
 - **Sin correo:** landing de campaña `https://efr.bumii.ai/c/<slugCampaña>` (también como QR) donde la persona introduce un **código aleatorio único** de 8 caracteres (alfabeto sin caracteres ambiguos). El auditor descarga la lista de códigos para entregarlos en papel. Límite de intentos por IP y bloqueo temporal.
 - Antes de empezar, la persona ve un aviso breve (uso de IA, finalidad, confidencialidad, derecho a no responder, contacto) y elige idioma entre los disponibles.
 
-**Remitente:** cuenta de bumii.ai vía SMTP de Google Workspace (configurar SPF, DKIM y DMARC). El nombre visible y el remitente están en `settings` para poder pasar después a un dominio de la Fundación. Limitar el envío en el worker para no superar el cupo diario de Workspace (unos 2.000 correos/día) y reintentar con backoff.
+**Remitente:** cuenta `info@bumii.ai` vía SMTP de Google Workspace con contraseña de aplicación (configurar SPF, DKIM y DMARC; decisión 105). El nombre visible y el remitente están en `settings` para poder pasar después a un dominio de la Fundación. Limitar el envío en el worker para no superar el cupo diario de Workspace (unos 2.000 correos/día) y reintentar con backoff.
 
 **Ventana y recordatorios:**
 - Abre el **día de comienzo de las entrevistas** a las 9:00 y dura **10 días hábiles**: cierra a las 23:59 del 10.º día hábil. Si la fecha no es hábil, abre el siguiente día hábil (con aviso al auditor).

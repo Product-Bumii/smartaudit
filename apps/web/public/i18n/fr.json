@@ -175,7 +175,20 @@
     "norms": "Normes disponibles",
     "normsHint": "Séparées par des virgules, p. ex. 1000-1, 1000-2",
     "maximumOverMinimum": "Maximum d’entretiens : % au-dessus du minimum",
-    "maximumOverMinimumHint": "L’auditeur peut fixer au plus le minimum du tableau plus ce pourcentage (50 % → minimum 30, maximum 45)."
+    "maximumOverMinimumHint": "L’auditeur peut fixer au plus le minimum du tableau plus ce pourcentage (50 % → minimum 30, maximum 45).",
+    "mail": {
+      "title": "E-mail",
+      "smtp": "Ce serveur envoie par SMTP via {{host}} avec le compte {{user}}.",
+      "noPassword": "Le mot de passe SMTP manque sur le serveur : les e-mails ne partiront pas.",
+      "disabled": "L'envoi d'e-mails est désactivé sur ce serveur : les liens d'accès s'affichent à l'écran.",
+      "memory": "Environnement de développement : les e-mails restent en mémoire et ne sont pas envoyés.",
+      "senderNote": "Avec Google Workspace, l'adresse de l'expéditeur doit être celle du compte SMTP ou l'un de ses alias ; sinon Google utilise celle du compte.",
+      "testTo": "Envoyer un e-mail de test à",
+      "testSend": "envoyer un test",
+      "testSent": "E-mail envoyé. Vérifiez la boîte de réception (et les indésirables).",
+      "testSkipped": "Non envoyé : c'est une adresse de test (.example, .test…) ou l'envoi est désactivé sur ce serveur.",
+      "testFailed": "Envoi impossible :"
+    }
   },
   "campaigns": {
     "title": "Audits",

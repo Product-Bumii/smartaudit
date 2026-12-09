@@ -20,7 +20,7 @@ x-app-env: &app-env
   SMTP_USER: ${SMTP_USER}
   SMTP_PASS: ${SMTP_PASS}
   MAIL_FROM_NAME: ${MAIL_FROM_NAME:-SmartAudit efr}
-  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-reply@bumii.ai}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-info@bumii.ai}
   LOG_LEVEL: ${LOG_LEVEL:-info}
 
 services:

@@ -68,6 +68,8 @@ export async function runScheduler(ctx: AppContext): Promise<SchedulerResult> {
   const settings = await getSettings();
   let budget = Math.max(0, settings.mailDailyLimit - (await sentInLastDay(now)));
   const overrides = (settings.mailTemplates ?? {}) as TemplateOverrides;
+  // Same sender as the magic links and account emails (configurable in settings, CLAUDE.md 5.4).
+  const from = { name: settings.mailFromName, address: settings.mailFromAddress };
 
   const campaigns = await Campaign.find({ module: 'M1', status: { $in: [...SCHEDULED_STATUSES, 'en_curso'] } }).lean<CampaignDoc[]>();
   for (const c of campaigns) {
@@ -112,7 +114,7 @@ export async function runScheduler(ctx: AppContext): Promise<SchedulerResult> {
           const to = ctx.crypto.decrypt(contact.emailEncrypted!);
           const token = ctx.crypto.decrypt(contact.invitationTokenEncrypted!);
           const mail = renderTemplate(template, language, { url: `${ctx.config.appUrl}/i/${token}`, organization: org?.name ?? '', closes }, overrides);
-          const sent = await ctx.mail.send({ to, ...mail });
+          const sent = await ctx.mail.send({ to, ...mail, from });
           await ParticipantContact.updateOne({ _id: contact._id }, { $push: { sends: { kind, at: now, messageId: sent.messageId ?? null } } });
           if (template === 'invitation') await Respondent.updateOne({ _id: contact.respondentId, status: 'pending' }, { $set: { status: 'invited' } });
           budget--;

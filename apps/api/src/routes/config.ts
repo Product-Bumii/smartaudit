@@ -3,6 +3,7 @@ import type { Model } from 'mongoose';
 import {
   can,
   languageSchema,
+  mailTestSchema,
   missingTranslations,
   MODULES,
   objectIdSchema,
@@ -20,6 +21,7 @@ import type { AppContext } from '../context';
 import { audit } from '../lib/audit';
 import { conflict, forbidden, notFound, unprocessable } from '../lib/errors';
 import { requireAction } from '../middleware/auth';
+import { renderTemplate, SKIPPED_RESERVED_DOMAIN } from '@smartaudit/mail';
 import { getSettings, Questionnaire, SamplingTable, Settings } from '../models';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -51,7 +53,7 @@ const languageFingerprint = (questions: Question[], lang: Language) =>
     questions.map((q) => [q.text?.[lang], q.help?.[lang], q.options.map((o) => [o.label?.[lang], o.freeText?.label?.[lang]])]),
   );
 
-export function configRouter(_ctx: AppContext): Router {
+export function configRouter(ctx: AppContext): Router {
   const r = Router();
   r.use(requireAction('config.manage'));
 
@@ -189,6 +191,27 @@ export function configRouter(_ctx: AppContext): Router {
     const item = await Settings.findOneAndUpdate({ key: 'global' }, { $set: { ...input, updatedBy: req.user!.id } }, { new: true });
     await audit(req, { action: 'settings.update', resourceType: 'settings', resourceId: 'global', organizationId: null, meta: { fields: Object.keys(input) } });
     res.json({ item });
+  });
+
+  // ---------------- Mail: current transport (never the password) and a test message
+  r.get('/settings/mail', (_req, res) => {
+    const { provider, smtp } = ctx.config.mail;
+    res.json({ item: { provider, host: provider === 'smtp' ? smtp.host : null, user: provider === 'smtp' ? (smtp.user ?? null) : null, hasPassword: Boolean(smtp.pass) } });
+  });
+  r.post('/settings/mail/test', async (req, res) => {
+    const { to } = mailTestSchema.parse(req.body);
+    const settings = await getSettings();
+    const mail = renderTemplate('mail_test', (req.user!.preferredLanguage ?? 'es') as Language, { server: ctx.config.appUrl }, settings.mailTemplates ?? {});
+    let result: { ok: boolean; provider: string; skipped?: boolean; error?: string };
+    try {
+      const sent = await ctx.mail.send({ to, ...mail, from: { name: settings.mailFromName, address: settings.mailFromAddress } });
+      result = { ok: true, provider: ctx.mail.name, skipped: sent.messageId === SKIPPED_RESERVED_DOMAIN || ctx.mail.name !== 'smtp' };
+    } catch (err) {
+      result = { ok: false, provider: ctx.mail.name, error: (err as Error).message };
+    }
+    // The recipient is not logged (personal data); only the outcome.
+    await audit(req, { action: 'settings.mail_test', resourceType: 'settings', resourceId: 'global', organizationId: null, meta: { ok: result.ok, provider: result.provider } });
+    res.json(result);
   });
 
   return r;

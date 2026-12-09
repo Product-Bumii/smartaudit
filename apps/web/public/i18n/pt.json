@@ -175,7 +175,20 @@
     "norms": "Normas disponíveis",
     "normsHint": "Separadas por vírgulas, p. ex. 1000-1, 1000-2",
     "maximumOverMinimum": "Máximo de entrevistas: % sobre o mínimo",
-    "maximumOverMinimumHint": "O/a auditor/a pode fixar no máximo o mínimo da tabela mais esta percentagem (50 % → com mínimo 30, máximo 45)."
+    "maximumOverMinimumHint": "O/a auditor/a pode fixar no máximo o mínimo da tabela mais esta percentagem (50 % → com mínimo 30, máximo 45).",
+    "mail": {
+      "title": "E-mail",
+      "smtp": "Este servidor envia por SMTP através de {{host}} com a conta {{user}}.",
+      "noPassword": "Falta a palavra-passe SMTP no servidor: os e-mails não serão enviados.",
+      "disabled": "Neste servidor o envio de e-mail está desativado: as ligações de acesso são mostradas no ecrã.",
+      "memory": "Ambiente de desenvolvimento: os e-mails ficam em memória e não são enviados.",
+      "senderNote": "Com o Google Workspace, o endereço do remetente deve ser o da conta SMTP ou um alias dela; caso contrário, o Google usa o da conta.",
+      "testTo": "Enviar um e-mail de teste para",
+      "testSend": "enviar teste",
+      "testSent": "E-mail enviado. Verifique a caixa de entrada (e o spam).",
+      "testSkipped": "Não foi enviado: é um endereço de teste (.example, .test…) ou o envio está desativado neste servidor.",
+      "testFailed": "Não foi possível enviar:"
+    }
   },
   "campaigns": {
     "title": "Auditorias",

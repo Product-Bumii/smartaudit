@@ -120,7 +120,7 @@ const settingsSchema = new Schema(
       currency: { type: String, required: true, default: DEFAULT_LLM_PRICING.currency },
     },
     mailFromName: { type: String, required: true, default: 'SmartAudit efr' },
-    mailFromAddress: { type: String, required: true, default: 'no-reply@bumii.ai' },
+    mailFromAddress: { type: String, required: true, default: 'info@bumii.ai' },
     /** Daily sending cap (Google Workspace ≈ 2.000/day). Used by the worker from Phase 2. */
     mailDailyLimit: { type: Number, required: true, default: 1800 },
     norms: { type: [String], required: true, default: () => [...DEFAULT_NORMS] },

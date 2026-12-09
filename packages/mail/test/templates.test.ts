@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LANGUAGES } from '@smartaudit/shared';
-import { DEFAULT_TEMPLATES, DisabledMailProvider, MemoryMailProvider, renderTemplate, TEMPLATE_KEYS } from '../src';
+import { DEFAULT_TEMPLATES, DisabledMailProvider, isReservedDomain, MemoryMailProvider, renderTemplate, SKIPPED_RESERVED_DOMAIN, SmtpMailProvider, TEMPLATE_KEYS } from '../src';
 
 describe('mail templates', () => {
   it('exist for every key and language', () => {
@@ -40,5 +40,27 @@ describe('mail templates', () => {
     expect(p.outbox).toHaveLength(1);
     p.clear();
     expect(p.outbox).toHaveLength(0);
+  });
+});
+
+describe('reserved test domains (staging uses synthetic .example addresses)', () => {
+  it('recognizes RFC 2606 / 6761 names', () => {
+    for (const e of ['a@demo.example', 'a@x.test', 'a@foo.invalid', 'a@host.localhost', 'a@example.com', 'a@mail.example.org', 'A@B.EXAMPLE.', 'a@example.net'])
+      expect(isReservedDomain(e)).toBe(true);
+    for (const e of ['info@bumii.ai', 'a@example.co', 'a@myexample.com', 'a@testing.es', 'a@example.com.co']) expect(isReservedDomain(e)).toBe(false);
+  });
+  it('the SMTP adapter skips them only when asked, without connecting', async () => {
+    const opts = { host: '127.0.0.1', port: 9, secure: false, from: { name: 'x', address: 'x@bumii.ai' } };
+    const msg = { to: 'a@demo.example', subject: 's', html: '', text: '' };
+    expect(await new SmtpMailProvider({ ...opts, skipReservedDomains: true }).send(msg)).toEqual({ messageId: SKIPPED_RESERVED_DOMAIN });
+    await expect(new SmtpMailProvider(opts).send(msg)).rejects.toThrow();
+  });
+});
+
+describe('mail_test template', () => {
+  it('names the server', () => {
+    const m = renderTemplate('mail_test', 'es', { server: 'https://efr-staging.bumii.ai' });
+    expect(m.subject).toBe('Correo de prueba de SmartAudit efr');
+    expect(m.text).toContain('https://efr-staging.bumii.ai');
   });
 });

@@ -9,7 +9,8 @@ import { createLogger } from './lib/logger';
 export function createMailProvider(config: AppConfig): MailProvider {
   if (config.mail.provider === 'memory') return new MemoryMailProvider();
   if (config.mail.provider === 'disabled') return new DisabledMailProvider();
-  return new SmtpMailProvider({ ...config.mail.smtp, from: config.mail.from });
+  const deployed = config.env === 'staging' || config.env === 'production';
+  return new SmtpMailProvider({ ...config.mail.smtp, from: config.mail.from, skipReservedDomains: deployed });
 }
 
 export function createContext(config: AppConfig = loadConfig(), overrides: Partial<AppContext> = {}): AppContext {

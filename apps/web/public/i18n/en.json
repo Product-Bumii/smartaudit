@@ -175,7 +175,20 @@
     "norms": "Available norms",
     "normsHint": "Comma separated, e.g. 1000-1, 1000-2",
     "maximumOverMinimum": "Maximum of interviews: % above the minimum",
-    "maximumOverMinimumHint": "Auditors may set at most the table minimum plus this percentage (50% → minimum 30, maximum 45)."
+    "maximumOverMinimumHint": "Auditors may set at most the table minimum plus this percentage (50% → minimum 30, maximum 45).",
+    "mail": {
+      "title": "Email",
+      "smtp": "This server sends via SMTP through {{host}} with the account {{user}}.",
+      "noPassword": "The SMTP password is missing on the server: emails will not go out.",
+      "disabled": "Email sending is disabled on this server: sign-in links are shown on screen.",
+      "memory": "Development environment: emails are kept in memory and not sent.",
+      "senderNote": "With Google Workspace, the sender address must be the SMTP account or one of its aliases; otherwise Google uses the account address.",
+      "testTo": "Send a test email to",
+      "testSend": "send test",
+      "testSent": "Email sent. Check the inbox (and the spam folder).",
+      "testSkipped": "Not sent: it is a test address (.example, .test…) or sending is disabled on this server.",
+      "testFailed": "Could not send:"
+    }
   },
   "campaigns": {
     "title": "Audits",

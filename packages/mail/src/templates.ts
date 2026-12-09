@@ -4,7 +4,7 @@
  */
 import type { Language } from '@smartaudit/shared';
 
-export const TEMPLATE_KEYS = ['magic_link', 'account_created', 'invitation', 'reminder'] as const;
+export const TEMPLATE_KEYS = ['magic_link', 'account_created', 'invitation', 'reminder', 'mail_test'] as const;
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
 
 export interface TemplateText {
@@ -19,6 +19,13 @@ export interface TemplateText {
 export type TemplateOverrides = Partial<Record<TemplateKey, Partial<Record<Language, TemplateText>>>>;
 
 export const DEFAULT_TEMPLATES: Record<TemplateKey, Record<Language, TemplateText>> = {
+  mail_test: {
+    es: { subject: 'Correo de prueba de SmartAudit efr', heading: 'correo de prueba', body: ['Hola:', 'Este correo confirma que el servidor {{server}} puede enviar correos.', 'No hace falta responder.'] },
+    en: { subject: 'SmartAudit efr test email', heading: 'test email', body: ['Hello,', 'This email confirms that the server {{server}} can send email.', 'No reply is needed.'] },
+    ca: { subject: 'Correu de prova de SmartAudit efr', heading: 'correu de prova', body: ['Hola:', 'Aquest correu confirma que el servidor {{server}} pot enviar correus.', 'No cal respondre.'] },
+    pt: { subject: 'E-mail de teste do SmartAudit efr', heading: 'e-mail de teste', body: ['Olá,', 'Este e-mail confirma que o servidor {{server}} consegue enviar e-mails.', 'Não é necessário responder.'] },
+    fr: { subject: 'E-mail de test de SmartAudit efr', heading: 'e-mail de test', body: ['Bonjour,', 'Cet e-mail confirme que le serveur {{server}} peut envoyer des e-mails.', "Aucune réponse n'est nécessaire."] },
+  },
   magic_link: {
     es: {
       subject: 'Tu enlace de acceso a SmartAudit efr',

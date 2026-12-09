@@ -477,6 +477,40 @@ Pide la clave sin mostrarla (no queda en el historial), la cifra en el servidor 
 `LLM_PROVIDER=gemini` y reinicia la API comprobando su salud. Si la clave no es válida, la entrevista sigue
 funcionando: las preguntas se muestran con el texto oficial y las respuestas libres pasan a revisión del auditor.
 
+### Correo (SMTP de Google Workspace)
+
+Los correos (enlaces de acceso, cuentas nuevas, invitaciones y recordatorios) salen por el SMTP de Google con la cuenta
+`info@bumii.ai`. La configuración está en `/opt/smartaudit/shared/.env`:
+
+```bash
+MAIL_PROVIDER=smtp          # disabled = no se envía nada
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=info@bumii.ai
+SMTP_PASS=                  # contraseña de aplicación de info@bumii.ai (16 letras; los espacios se ignoran)
+```
+
+Google no acepta la contraseña normal de la cuenta: hace falta una **contraseña de aplicación**
+(https://myaccount.google.com/apppasswords, con la verificación en dos pasos activada; en Workspace, el administrador
+debe permitirla). Para editar el archivo y aplicar el cambio:
+
+```bash
+ssh test2 'sudo nano /opt/smartaudit/shared/.env'
+ssh test2 'sudo systemctl restart smartaudit-api smartaudit-worker'
+```
+
+Después, en **Configuración → Correo** (superadmins) se ve con qué servidor y cuenta se envía y se puede mandar un
+correo de prueba; si falla, muestra el error de Google (p. ej. «Username and Password not accepted»).
+
+- El remitente visible (nombre y dirección) se edita en Configuración. Con Google debe ser `info@bumii.ai` o un alias
+  suyo; si no, Google pone la dirección de la cuenta.
+- En staging y producción no se envía a dominios de prueba (`.example`, `.test`, `example.com`…): los datos sintéticos
+  los usan y Google devolvería cada correo como rebote a `info@bumii.ai`. Constan como enviados.
+- Límite diario de Google Workspace: unos 2.000 correos; el worker respeta `settings.mailDailyLimit` y reintenta los
+  fallos con esperas crecientes.
+- En staging, `DEV_SHOW_MAGIC_LINK=true` sigue mostrando el enlace de acceso en pantalla aunque el correo falle.
+
 ### Operación
 
 ```bash
@@ -526,7 +560,7 @@ Plantilla sin secretos: [.env.example](.env.example).
 | `EMAIL_HASH_KEY` | — (obligatoria, ≥ 32 car.) | Clave HMAC para buscar correos sin descifrarlos |
 | `MAIL_PROVIDER` | `smtp` | `smtp`, `memory` (local) o `disabled` (pruebas sin correo) |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASS` | `localhost` / `1025` / `false` | SMTP (Google Workspace en producción, Mailpit en desarrollo) |
-| `MAIL_FROM_NAME` / `MAIL_FROM_ADDRESS` | `SmartAudit efr` / `no-reply@bumii.ai` | Remitente por defecto (también editable en Ajustes) |
+| `MAIL_FROM_NAME` / `MAIL_FROM_ADDRESS` | `SmartAudit efr` / `info@bumii.ai` | Remitente por defecto (también editable en Ajustes) |
 | `COOKIE_SECURE` | `true` en staging/producción | Cookie de sesión solo por HTTPS |
 | `TRUST_PROXY` | `false` | `true` detrás de nginx/Caddy (IP real para límites de peticiones) |
 | `DEV_SHOW_MAGIC_LINK` | `false` | Muestra el enlace de acceso en pantalla. **Prohibido en producción** (la API no arranca) |

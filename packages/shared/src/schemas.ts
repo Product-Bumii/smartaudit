@@ -126,6 +126,9 @@ export const questionnaireDraftUpdateSchema = z.object({
 });
 export const questionnaireLanguageSchema = z.object({ lang: languageSchema });
 
+/** Test email from the settings page (superadmins): checks the SMTP configuration of the server. */
+export const mailTestSchema = z.object({ to: emailSchema });
+
 export const settingsUpdateSchema = z.object({
   confidenceThreshold: z.number().min(0).max(1).optional(),
   /** Maximum of completed interviews: at most this % above the minimum (decision 100). */

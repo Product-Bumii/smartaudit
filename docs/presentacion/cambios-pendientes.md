@@ -208,3 +208,10 @@ conversada (decisiones 90–93).
 | Menú de superadmins | Nueva entrada «Panel técnico» |
 
 **Hecho (09/12/2026):** capturas en `cambios-5/<componente>/img/` (guion `e2e/presentation/cambios5.spec.ts`) y un `informe.md` por componente.
+
+## 9 · Correo por SMTP (09/12/2026)
+
+| Pantalla | Qué mostrar |
+|---|---|
+| Configuración → Ajustes (superadmins) | Nueva sección «Correo»: con qué servidor y cuenta envía este servidor (o que el envío está desactivado), nota sobre el remitente con Google y «Enviar prueba» con su resultado (enviado, no enviado por ser una dirección de prueba, o el error de Google) |
+| Avisos de la síntesis (cambios 5 · 06, captura 02) | Ya recapturada con el texto nuevo «Respuestas pendientes de revisión: 1» |

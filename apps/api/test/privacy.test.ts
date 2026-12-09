@@ -38,7 +38,7 @@ describe('privacy', () => {
     for (const { name } of collections) {
       const docs = await db.collection(name).find().toArray();
       for (const d of docs) {
-        // The configured system sender (e.g. no-reply@bumii.ai) is not personal data.
+        // The configured system sender (e.g. info@bumii.ai) is not personal data.
         if (name === 'settings') delete d.mailFromAddress;
         expect(JSON.stringify(d), `${name}`).not.toMatch(EMAIL_RE);
       }

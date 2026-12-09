@@ -13,9 +13,6 @@
   },
   "dependencies": {
     "@smartaudit/shared": "*",
-    "nodemailer": "^7.0.10"
-  },
-  "devDependencies": {
-    "@types/nodemailer": "^7.0.3"
+    "nodemailer": "^10.6.5"
   }
 }
