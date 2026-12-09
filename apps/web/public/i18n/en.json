@@ -117,7 +117,8 @@
     "confirmPublish": "A published version cannot be changed. Publish?",
     "confirmDelete": "Delete this draft?",
     "published": "Version published",
-    "eyebrow": "Platform"
+    "eyebrow": "Platform",
+    "mailTemplates": "Emails"
   },
   "sampling": {
     "help": "Minimum completed interviews by total population. Audits keep the version they were created with.",
@@ -745,5 +746,75 @@
     "outputPrice": "Output (per million tokens)",
     "currency": "Currency",
     "pricingValue": "Input: {{input}} · Output: {{output}} per million tokens ({{currency}})"
+  },
+  "mailTemplates": {
+    "title": "Email texts",
+    "help": "Edit the emails that users and the people in the sample receive, in each language. Changes apply to the next emails sent, without redeploying. The data in braces is filled in automatically when sending.",
+    "email": "Email",
+    "language": "Language",
+    "keys": {
+      "magic_link": "Sign-in link",
+      "account_created": "Account created",
+      "invitation": "Invitation",
+      "reminder": "Reminder"
+    },
+    "customized": "Edited",
+    "original": "Original text",
+    "versionBy": "version {{version}} by {{by}}",
+    "restoredBy": "restored by {{by}}",
+    "text": "Text",
+    "subject": "Subject",
+    "heading": "Heading",
+    "headingHint": "Optional. Shown in lowercase, in the brand colour.",
+    "paragraph": "Paragraph {{n}}",
+    "buttonParagraph": "Button with the link",
+    "buttonText": "Button text",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove paragraph",
+    "add": "add paragraph",
+    "variables": "Data filled in when sending",
+    "variablesHint": "Click one to insert it at the cursor, in the subject or a paragraph.",
+    "requiredHint": "* Required: it must appear at least once in the subject or the paragraphs.",
+    "vars": {
+      "minutes": "minutes the link lasts",
+      "role": "account profile",
+      "organization": "organisation or entity",
+      "closes": "closing date"
+    },
+    "issuesTitle": "Before saving, fix:",
+    "issues": {
+      "EMPTY_SUBJECT": "The subject is empty.",
+      "EMPTY_BUTTON": "The button text is empty.",
+      "NO_PARAGRAPHS": "At least one text paragraph is needed.",
+      "EMPTY_PARAGRAPH": "Paragraph {{paragraph}} is empty.",
+      "TOO_LONG": "Too long ({{field}}): at most {{max}} characters.",
+      "TOO_MANY_PARAGRAPHS": "At most {{max}} paragraphs.",
+      "BUTTON_COUNT": "The email must have exactly one button with the link (it now has {{count}}).",
+      "UNKNOWN_VARIABLE": "{{variable}} does not exist in this email.",
+      "VARIABLE_NOT_ALLOWED_HERE": "{{variable}} is not filled in the {{field}}: use it in the subject or a paragraph.",
+      "MISSING_VARIABLE": "{{variable}} is missing: it is required in this email."
+    },
+    "fields": {
+      "subject": "subject",
+      "heading": "heading",
+      "button": "button text",
+      "paragraph": "paragraph"
+    },
+    "discard": "discard changes",
+    "restore": "restore the original text",
+    "unsaved": "There are unsaved changes.",
+    "confirmDiscard": "There are unsaved changes. Discard them?",
+    "confirmRestore": "Go back to the platform's original text? The edited text stays in the history.",
+    "restored": "Original text restored",
+    "testTo": "Send this draft as a test to",
+    "testSend": "send test",
+    "testHint": "The text in the editor is sent, even if not saved, with sample data and «[Prueba]» in the subject.",
+    "history": "History ({{n}})",
+    "noHistory": "No changes: the original text is used.",
+    "restoredOriginal": "the original text was restored",
+    "loadVersion": "load in the editor",
+    "preview": "Preview",
+    "previewHint": "With sample data; the button goes to the sign-in page."
   }
 }

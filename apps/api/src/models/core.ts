@@ -137,6 +137,23 @@ const settingsSchema = new Schema(
 export type SettingsDoc = InferSchemaType<typeof settingsSchema>;
 export const Settings = model('Settings', settingsSchema);
 
+/**
+ * Every change of an email text from Configuración → Correos (decision 106): the text saved (`null` = back to the
+ * original text of the platform), who and when. The text in use is `settings.mailTemplates[key][lang]`.
+ */
+const mailTemplateRevisionSchema = new Schema(
+  {
+    key: { type: String, required: true },
+    lang: { type: String, required: true },
+    version: { type: Number, required: true },
+    template: { type: Schema.Types.Mixed, default: null },
+    createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  },
+  { timestamps: true, collection: 'mailTemplateRevisions' },
+);
+mailTemplateRevisionSchema.index({ key: 1, lang: 1, version: -1 }, { unique: true });
+export const MailTemplateRevision = model('MailTemplateRevision', mailTemplateRevisionSchema);
+
 /** Returns the global settings document, creating it with defaults if missing. */
 export async function getSettings() {
   return Settings.findOneAndUpdate(

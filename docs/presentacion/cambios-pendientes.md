@@ -215,3 +215,9 @@ conversada (decisiones 90–93).
 |---|---|
 | Configuración → Ajustes (superadmins) | Nueva sección «Correo»: con qué servidor y cuenta envía este servidor (o que el envío está desactivado), nota sobre el remitente con Google y «Enviar prueba» con su resultado (enviado, no enviado por ser una dirección de prueba, o el error de Google) |
 | Avisos de la síntesis (cambios 5 · 06, captura 02) | Ya recapturada con el texto nuevo «Respuestas pendientes de revisión: 1» |
+
+## 10 · Textos de los correos editables (09/12/2026)
+
+| Pantalla | Qué mostrar |
+|---|---|
+| Configuración → Correos (nueva pestaña, superadmins) | Selector de correo (enlace de acceso, cuenta creada, invitación, recordatorio) e idioma; editor (asunto, título, párrafos, botón con el enlace), marcadores insertables con los obligatorios señalados, errores antes de guardar, vista previa del correo con datos de ejemplo, envío de prueba, «restaurar el texto original» e historial de versiones |

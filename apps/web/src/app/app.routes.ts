@@ -29,6 +29,7 @@ export const routes: Routes = [
           { path: 'sampling-tables', loadComponent: () => import('./pages/admin/sampling-tables.page').then((m) => m.SamplingTablesPage) },
           { path: 'questionnaires', loadComponent: () => import('./pages/admin/questionnaires.page').then((m) => m.QuestionnairesPage) },
           { path: 'settings', loadComponent: () => import('./pages/admin/settings.page').then((m) => m.SettingsPage) },
+          { path: 'mail-templates', loadComponent: () => import('./pages/admin/mail-templates.page').then((m) => m.MailTemplatesPage) },
         ],
       },
       { path: 'admin/audit-entities', canActivate: [roleGuard(...SUPER)], loadComponent: () => import('./pages/admin/audit-entities.page').then((m) => m.AuditEntitiesPage) },

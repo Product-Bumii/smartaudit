@@ -218,8 +218,12 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
+/**
+ * Fills `{{variables}}`. In HTML both the text and the values are escaped: the texts can be edited from the
+ * platform (decision 106), so a `<` in a paragraph is shown, never interpreted. `{` and `}` are not escaped.
+ */
 const fill = (text: string, vars: Record<string, string>, escape: boolean) =>
-  text.replace(/\{\{(\w+)\}\}/g, (_m, k: string) => {
+  (escape ? escapeHtml(text) : text).replace(/\{\{(\w+)\}\}/g, (_m, k: string) => {
     const v = vars[k] ?? '';
     return escape ? escapeHtml(v) : v;
   });

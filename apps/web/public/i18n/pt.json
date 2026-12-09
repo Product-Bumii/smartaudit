@@ -117,7 +117,8 @@
     "confirmPublish": "Uma versão publicada não pode ser alterada. Publicar?",
     "confirmDelete": "Eliminar este rascunho?",
     "published": "Versão publicada",
-    "eyebrow": "Plataforma"
+    "eyebrow": "Plataforma",
+    "mailTemplates": "E-mails"
   },
   "sampling": {
     "help": "Mínimo de entrevistas concluídas segundo a população total. As auditorias guardam a versão com que foram criadas.",
@@ -745,5 +746,75 @@
     "outputPrice": "Saída (por milhão de tokens)",
     "currency": "Moeda",
     "pricingValue": "Entrada: {{input}} · Saída: {{output}} por milhão de tokens ({{currency}})"
+  },
+  "mailTemplates": {
+    "title": "Textos dos e-mails",
+    "help": "Edite os e-mails que os utilizadores e as pessoas da amostra recebem, em cada idioma. As alterações aplicam-se aos envios seguintes, sem nova implementação. Os dados entre chavetas são preenchidos automaticamente no envio.",
+    "email": "E-mail",
+    "language": "Idioma",
+    "keys": {
+      "magic_link": "Ligação de acesso",
+      "account_created": "Conta criada",
+      "invitation": "Convite",
+      "reminder": "Lembrete"
+    },
+    "customized": "Editado",
+    "original": "Texto original",
+    "versionBy": "versão {{version}} por {{by}}",
+    "restoredBy": "restaurado por {{by}}",
+    "text": "Texto",
+    "subject": "Assunto",
+    "heading": "Título",
+    "headingHint": "Opcional. Aparece em minúsculas e na cor da marca.",
+    "paragraph": "Parágrafo {{n}}",
+    "buttonParagraph": "Botão com a ligação",
+    "buttonText": "Texto do botão",
+    "up": "Subir",
+    "down": "Descer",
+    "remove": "Remover parágrafo",
+    "add": "adicionar parágrafo",
+    "variables": "Dados preenchidos no envio",
+    "variablesHint": "Clique num para o inserir onde está o cursor, no assunto ou num parágrafo.",
+    "requiredHint": "* Obrigatório: deve aparecer pelo menos uma vez no assunto ou nos parágrafos.",
+    "vars": {
+      "minutes": "minutos de validade da ligação",
+      "role": "perfil da conta",
+      "organization": "organização ou entidade",
+      "closes": "data de encerramento"
+    },
+    "issuesTitle": "Antes de guardar, corrija:",
+    "issues": {
+      "EMPTY_SUBJECT": "O assunto está vazio.",
+      "EMPTY_BUTTON": "O texto do botão está vazio.",
+      "NO_PARAGRAPHS": "Falta pelo menos um parágrafo de texto.",
+      "EMPTY_PARAGRAPH": "O parágrafo {{paragraph}} está vazio.",
+      "TOO_LONG": "Demasiado longo ({{field}}): no máximo {{max}} caracteres.",
+      "TOO_MANY_PARAGRAPHS": "No máximo {{max}} parágrafos.",
+      "BUTTON_COUNT": "O e-mail deve ter um único botão com a ligação (agora tem {{count}}).",
+      "UNKNOWN_VARIABLE": "{{variable}} não existe neste e-mail.",
+      "VARIABLE_NOT_ALLOWED_HERE": "{{variable}} não é preenchido no {{field}}: use-o no assunto ou num parágrafo.",
+      "MISSING_VARIABLE": "Falta {{variable}}: é obrigatório neste e-mail."
+    },
+    "fields": {
+      "subject": "assunto",
+      "heading": "título",
+      "button": "texto do botão",
+      "paragraph": "parágrafo"
+    },
+    "discard": "descartar alterações",
+    "restore": "repor o texto original",
+    "unsaved": "Há alterações por guardar.",
+    "confirmDiscard": "Há alterações por guardar. Descartá-las?",
+    "confirmRestore": "Voltar ao texto original da plataforma? O texto editado fica no histórico.",
+    "restored": "Texto original reposto",
+    "testTo": "Enviar este rascunho como teste para",
+    "testSend": "enviar teste",
+    "testHint": "É enviado o texto do editor, mesmo que não esteja guardado, com dados de exemplo e «[Prueba]» no assunto.",
+    "history": "Histórico ({{n}})",
+    "noHistory": "Sem alterações: usa-se o texto original.",
+    "restoredOriginal": "foi reposto o texto original",
+    "loadVersion": "carregar no editor",
+    "preview": "Pré-visualização",
+    "previewHint": "Com dados de exemplo; o botão leva à página de acesso."
   }
 }

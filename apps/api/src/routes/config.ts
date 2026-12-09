@@ -3,6 +3,8 @@ import type { Model } from 'mongoose';
 import {
   can,
   languageSchema,
+  mailTemplateSaveSchema,
+  mailTemplateTestSchema,
   mailTestSchema,
   missingTranslations,
   MODULES,
@@ -23,6 +25,7 @@ import { conflict, forbidden, notFound, unprocessable } from '../lib/errors';
 import { requireAction } from '../middleware/auth';
 import { renderTemplate, SKIPPED_RESERVED_DOMAIN } from '@smartaudit/mail';
 import { getSettings, Questionnaire, SamplingTable, Settings } from '../models';
+import { listTemplates, previewTemplate, renderSample, restoreTemplate, saveTemplate, templateHistory, templateRef } from '../services/mail-templates';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type AnyModel = Model<any>;
@@ -211,6 +214,49 @@ export function configRouter(ctx: AppContext): Router {
     }
     // The recipient is not logged (personal data); only the outcome.
     await audit(req, { action: 'settings.mail_test', resourceType: 'settings', resourceId: 'global', organizationId: null, meta: { ok: result.ok, provider: result.provider } });
+    res.json(result);
+  });
+
+  // ---------------- Email texts (decision 106)
+  const ref = (req: Request) => templateRef(String(req.params.key), String(req.params.lang));
+  r.get('/mail-templates', async (_req, res) => {
+    res.json({ items: await listTemplates(ctx) });
+  });
+  r.get('/mail-templates/:key/:lang/history', async (req, res) => {
+    res.json({ items: await templateHistory(ctx, ref(req)) });
+  });
+  r.post('/mail-templates/:key/:lang/preview', (req, res) => {
+    const { template } = mailTemplateSaveSchema.parse(req.body);
+    res.json(previewTemplate(ctx, ref(req), template));
+  });
+  r.put('/mail-templates/:key/:lang', async (req, res) => {
+    const t = ref(req);
+    const { template } = mailTemplateSaveSchema.parse(req.body);
+    const version = await saveTemplate(t, template, req.user!.id);
+    await audit(req, { action: 'config.mail_template.update', resourceType: 'settings', resourceId: 'global', organizationId: null, meta: { ...t, version } });
+    res.json({ item: (await listTemplates(ctx)).find((i) => i.key === t.key && i.lang === t.lang) });
+  });
+  r.delete('/mail-templates/:key/:lang', async (req, res) => {
+    const t = ref(req);
+    const version = await restoreTemplate(t, req.user!.id);
+    await audit(req, { action: 'config.mail_template.restore', resourceType: 'settings', resourceId: 'global', organizationId: null, meta: { ...t, version } });
+    res.json({ item: (await listTemplates(ctx)).find((i) => i.key === t.key && i.lang === t.lang) });
+  });
+  /** Sends the text being edited (not yet saved), with example values and «[Prueba]» in the subject. */
+  r.post('/mail-templates/:key/:lang/test', async (req, res) => {
+    const t = ref(req);
+    const { template, to } = mailTemplateTestSchema.parse(req.body);
+    const { rendered, issues } = renderSample(ctx, t, template);
+    if (issues.length) throw unprocessable('INVALID_TEMPLATE', { issues });
+    const settings = await getSettings();
+    let result: { ok: boolean; provider: string; skipped?: boolean; error?: string };
+    try {
+      const sent = await ctx.mail.send({ to, ...rendered, subject: `[Prueba] ${rendered.subject}`, from: { name: settings.mailFromName, address: settings.mailFromAddress } });
+      result = { ok: true, provider: ctx.mail.name, skipped: sent.messageId === SKIPPED_RESERVED_DOMAIN || ctx.mail.name !== 'smtp' };
+    } catch (err) {
+      result = { ok: false, provider: ctx.mail.name, error: (err as Error).message };
+    }
+    await audit(req, { action: 'config.mail_template.test', resourceType: 'settings', resourceId: 'global', organizationId: null, meta: { ...t, ok: result.ok } });
     res.json(result);
   });
 

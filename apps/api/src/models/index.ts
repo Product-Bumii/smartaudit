@@ -2,7 +2,7 @@ export * from './core';
 export * from './configuration';
 export * from './campaign';
 
-import { AuditEntity, AuditLog, MagicLinkToken, Organization, Settings, User } from './core';
+import { AuditEntity, AuditLog, MagicLinkToken, MailTemplateRevision, Organization, Settings, User } from './core';
 import { Questionnaire, SamplingTable } from './configuration';
 import { Campaign, Interview, LlmUsageRecord, ParticipantContact, Report, Respondent } from './campaign';
 
@@ -21,6 +21,7 @@ export const ALL_MODELS = [
   LlmUsageRecord,
   AuditLog,
   Settings,
+  MailTemplateRevision,
 ];
 
 /** Creates collections and indexes (used by migrations, seed and tests). */

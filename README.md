@@ -503,6 +503,8 @@ ssh test2 'sudo systemctl restart smartaudit-api smartaudit-worker'
 Después, en **Configuración → Correo** (superadmins) se ve con qué servidor y cuenta se envía y se puede mandar un
 correo de prueba; si falla, muestra el error de Google (p. ej. «Username and Password not accepted»).
 
+- Los textos de los correos (asunto, párrafos, botón) se editan en **Configuración → Correos**, por correo e idioma, con
+  vista previa, envío de prueba, historial y «restaurar el texto original» (decisión 106).
 - El remitente visible (nombre y dirección) se edita en Configuración. Con Google debe ser `info@bumii.ai` o un alias
   suyo; si no, Google pone la dirección de la cuenta.
 - En staging y producción no se envía a dominios de prueba (`.example`, `.test`, `example.com`…): los datos sintéticos

@@ -117,7 +117,8 @@
     "confirmPublish": "Une version publiée ne peut pas être modifiée. Publier ?",
     "confirmDelete": "Supprimer ce brouillon ?",
     "published": "Version publiée",
-    "eyebrow": "Plateforme"
+    "eyebrow": "Plateforme",
+    "mailTemplates": "E-mails"
   },
   "sampling": {
     "help": "Nombre minimum d'entretiens complétés selon l'effectif total. Les audits conservent la version avec laquelle ils ont été créés.",
@@ -745,5 +746,75 @@
     "outputPrice": "Sortie (par million de tokens)",
     "currency": "Devise",
     "pricingValue": "Entrée : {{input}} · Sortie : {{output}} par million de tokens ({{currency}})"
+  },
+  "mailTemplates": {
+    "title": "Textes des e-mails",
+    "help": "Modifiez les e-mails que reçoivent les utilisateurs et les personnes de l'échantillon, dans chaque langue. Les changements s'appliquent aux envois suivants, sans redéploiement. Les données entre accolades sont remplies automatiquement à l'envoi.",
+    "email": "E-mail",
+    "language": "Langue",
+    "keys": {
+      "magic_link": "Lien d'accès",
+      "account_created": "Compte créé",
+      "invitation": "Invitation",
+      "reminder": "Rappel"
+    },
+    "customized": "Modifié",
+    "original": "Texte d'origine",
+    "versionBy": "version {{version}} par {{by}}",
+    "restoredBy": "rétabli par {{by}}",
+    "text": "Texte",
+    "subject": "Objet",
+    "heading": "Titre",
+    "headingHint": "Facultatif. Affiché en minuscules, dans la couleur de la marque.",
+    "paragraph": "Paragraphe {{n}}",
+    "buttonParagraph": "Bouton avec le lien",
+    "buttonText": "Texte du bouton",
+    "up": "Monter",
+    "down": "Descendre",
+    "remove": "Supprimer le paragraphe",
+    "add": "ajouter un paragraphe",
+    "variables": "Données remplies à l'envoi",
+    "variablesHint": "Cliquez sur l'une pour l'insérer au curseur, dans l'objet ou un paragraphe.",
+    "requiredHint": "* Obligatoire : elle doit apparaître au moins une fois dans l'objet ou les paragraphes.",
+    "vars": {
+      "minutes": "minutes de validité du lien",
+      "role": "profil du compte",
+      "organization": "organisation ou entité",
+      "closes": "date de clôture"
+    },
+    "issuesTitle": "Avant d'enregistrer, corrigez :",
+    "issues": {
+      "EMPTY_SUBJECT": "L'objet est vide.",
+      "EMPTY_BUTTON": "Le texte du bouton est vide.",
+      "NO_PARAGRAPHS": "Il faut au moins un paragraphe de texte.",
+      "EMPTY_PARAGRAPH": "Le paragraphe {{paragraph}} est vide.",
+      "TOO_LONG": "Trop long ({{field}}) : {{max}} caractères au maximum.",
+      "TOO_MANY_PARAGRAPHS": "{{max}} paragraphes au maximum.",
+      "BUTTON_COUNT": "L'e-mail doit avoir un seul bouton avec le lien (il en a {{count}}).",
+      "UNKNOWN_VARIABLE": "{{variable}} n'existe pas dans cet e-mail.",
+      "VARIABLE_NOT_ALLOWED_HERE": "{{variable}} n'est pas rempli dans le {{field}} : utilisez-le dans l'objet ou un paragraphe.",
+      "MISSING_VARIABLE": "{{variable}} manque : il est obligatoire dans cet e-mail."
+    },
+    "fields": {
+      "subject": "objet",
+      "heading": "titre",
+      "button": "texte du bouton",
+      "paragraph": "paragraphe"
+    },
+    "discard": "annuler les modifications",
+    "restore": "rétablir le texte d'origine",
+    "unsaved": "Des modifications ne sont pas enregistrées.",
+    "confirmDiscard": "Des modifications ne sont pas enregistrées. Les abandonner ?",
+    "confirmRestore": "Revenir au texte d'origine de la plateforme ? Le texte modifié reste dans l'historique.",
+    "restored": "Texte d'origine rétabli",
+    "testTo": "Envoyer ce brouillon en test à",
+    "testSend": "envoyer un test",
+    "testHint": "Le texte de l'éditeur est envoyé, même non enregistré, avec des données d'exemple et «[Prueba]» dans l'objet.",
+    "history": "Historique ({{n}})",
+    "noHistory": "Aucun changement : le texte d'origine est utilisé.",
+    "restoredOriginal": "le texte d'origine a été rétabli",
+    "loadVersion": "charger dans l'éditeur",
+    "preview": "Aperçu",
+    "previewHint": "Avec des données d'exemple ; le bouton mène à la page d'accès."
   }
 }

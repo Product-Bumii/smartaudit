@@ -126,6 +126,16 @@ export const questionnaireDraftUpdateSchema = z.object({
 });
 export const questionnaireLanguageSchema = z.object({ lang: languageSchema });
 
+/** An email text edited in Configuración → Correos. Generous limits here; the real checks are in @smartaudit/mail. */
+export const mailTemplateTextSchema = z.object({
+  subject: z.string().max(1000),
+  heading: z.string().max(1000).optional(),
+  body: z.array(z.string().max(5000)).max(30),
+  button: z.string().max(1000).optional(),
+});
+export const mailTemplateSaveSchema = z.object({ template: mailTemplateTextSchema });
+export const mailTemplateTestSchema = z.object({ template: mailTemplateTextSchema, to: emailSchema });
+
 /** Test email from the settings page (superadmins): checks the SMTP configuration of the server. */
 export const mailTestSchema = z.object({ to: emailSchema });
 

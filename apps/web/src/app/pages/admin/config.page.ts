@@ -26,6 +26,7 @@ export class ConfigPage {
   readonly tabs = [
     { path: 'sampling-tables', label: 'config.samplingTables' },
     { path: 'questionnaires', label: 'config.questionnaires' },
+    { path: 'mail-templates', label: 'config.mailTemplates' },
     { path: 'settings', label: 'config.settings' },
   ];
 }

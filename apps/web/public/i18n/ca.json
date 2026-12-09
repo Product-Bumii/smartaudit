@@ -117,7 +117,8 @@
     "confirmPublish": "Una versió publicada no es pot modificar. Vols publicar-la?",
     "confirmDelete": "Vols eliminar aquest esborrany?",
     "published": "Versió publicada",
-    "eyebrow": "Plataforma"
+    "eyebrow": "Plataforma",
+    "mailTemplates": "Correus"
   },
   "sampling": {
     "help": "Mínim d'entrevistes completades segons la població total. Les auditories conserven la versió amb què es van crear.",
@@ -745,5 +746,75 @@
     "outputPrice": "Sortida (per milió de tokens)",
     "currency": "Moneda",
     "pricingValue": "Entrada: {{input}} · Sortida: {{output}} per milió de tokens ({{currency}})"
+  },
+  "mailTemplates": {
+    "title": "Textos dels correus",
+    "help": "Edita els correus que reben els usuaris i les persones de la mostra, en cada idioma. Els canvis s'apliquen als enviaments següents, sense tornar a desplegar. Les dades entre claus s'omplen soles en enviar.",
+    "email": "Correu",
+    "language": "Idioma",
+    "keys": {
+      "magic_link": "Enllaç d'accés",
+      "account_created": "Compte creat",
+      "invitation": "Invitació",
+      "reminder": "Recordatori"
+    },
+    "customized": "Editat",
+    "original": "Text original",
+    "versionBy": "versió {{version}} per {{by}}",
+    "restoredBy": "restaurat per {{by}}",
+    "text": "Text",
+    "subject": "Assumpte",
+    "heading": "Títol",
+    "headingHint": "Opcional. Es mostra en minúscules i amb el color de la marca.",
+    "paragraph": "Paràgraf {{n}}",
+    "buttonParagraph": "Botó amb l'enllaç",
+    "buttonText": "Text del botó",
+    "up": "Pujar",
+    "down": "Baixar",
+    "remove": "Treure el paràgraf",
+    "add": "afegir paràgraf",
+    "variables": "Dades que s'omplen en enviar",
+    "variablesHint": "Prem-ne una per inserir-la on hi ha el cursor, a l'assumpte o en un paràgraf.",
+    "requiredHint": "* Obligatori: ha d'aparèixer almenys un cop a l'assumpte o als paràgrafs.",
+    "vars": {
+      "minutes": "minuts que dura l'enllaç",
+      "role": "perfil del compte",
+      "organization": "organització o entitat",
+      "closes": "data de tancament"
+    },
+    "issuesTitle": "Abans de desar, corregeix:",
+    "issues": {
+      "EMPTY_SUBJECT": "L'assumpte és buit.",
+      "EMPTY_BUTTON": "El text del botó és buit.",
+      "NO_PARAGRAPHS": "Falta almenys un paràgraf de text.",
+      "EMPTY_PARAGRAPH": "El paràgraf {{paragraph}} és buit.",
+      "TOO_LONG": "Massa llarg ({{field}}): com a màxim {{max}} caràcters.",
+      "TOO_MANY_PARAGRAPHS": "Com a màxim {{max}} paràgrafs.",
+      "BUTTON_COUNT": "El correu ha de tenir un sol botó amb l'enllaç (ara en té {{count}}).",
+      "UNKNOWN_VARIABLE": "{{variable}} no existeix en aquest correu.",
+      "VARIABLE_NOT_ALLOWED_HERE": "{{variable}} no s'omple al {{field}}: fes-lo servir a l'assumpte o en un paràgraf.",
+      "MISSING_VARIABLE": "Falta {{variable}}: és obligatori en aquest correu."
+    },
+    "fields": {
+      "subject": "assumpte",
+      "heading": "títol",
+      "button": "text del botó",
+      "paragraph": "paràgraf"
+    },
+    "discard": "descartar canvis",
+    "restore": "restaurar el text original",
+    "unsaved": "Hi ha canvis sense desar.",
+    "confirmDiscard": "Hi ha canvis sense desar. Els descartem?",
+    "confirmRestore": "Tornar al text original de la plataforma? El text editat queda a l'historial.",
+    "restored": "Text original restaurat",
+    "testTo": "Enviar aquest esborrany com a prova a",
+    "testSend": "enviar prova",
+    "testHint": "S'envia el text de l'editor, encara que no estigui desat, amb dades d'exemple i «[Prueba]» a l'assumpte.",
+    "history": "Historial ({{n}})",
+    "noHistory": "Sense canvis: s'usa el text original.",
+    "restoredOriginal": "es va restaurar el text original",
+    "loadVersion": "carregar a l'editor",
+    "preview": "Previsualització",
+    "previewHint": "Amb dades d'exemple; el botó porta a la pàgina d'accés."
   }
 }

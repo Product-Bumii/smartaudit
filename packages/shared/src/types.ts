@@ -326,3 +326,45 @@ export interface TechnicalPanelDto {
   /** The mock provider does not report tokens: they are estimated from the length of the texts. */
   estimatedTokens: boolean;
 }
+
+// ---------- Email texts (Configuración → Correos, decision 106)
+export interface MailTemplateTextDto {
+  subject: string;
+  heading?: string;
+  /** Paragraphs; the one equal to `{{button}}` is the button with the link. */
+  body: string[];
+  button?: string;
+}
+export interface MailTemplateIssueDto {
+  code: string;
+  field?: string;
+  variable?: string;
+  paragraph?: number;
+  max?: number;
+  count?: number;
+}
+export interface MailTemplateDto {
+  key: string;
+  lang: string;
+  /** Text in use (the edited one, or the original). */
+  template: MailTemplateTextDto;
+  /** Original text of the platform. */
+  original: MailTemplateTextDto;
+  customized: boolean;
+  variables: { allowed: string[]; required: string[] };
+  version: number;
+  updatedAt: string | null;
+  updatedBy: string | null;
+}
+export interface MailTemplateRevisionDto {
+  version: number;
+  /** `null`: the original text was restored. */
+  template: MailTemplateTextDto | null;
+  at: string;
+  by: string | null;
+}
+export interface MailTemplatePreviewDto {
+  subject: string;
+  html: string;
+  issues: MailTemplateIssueDto[];
+}
