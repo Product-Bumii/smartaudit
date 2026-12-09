@@ -93,7 +93,7 @@ export function resolveMinimum(
   return { ok: true, bracketIndex, bracket, minimum: auditorChoice, requiresAuditorChoice: true, auditorChosen: true };
 }
 
-export type MaximumError = 'MAXIMUM_BELOW_MINIMUM' | 'MAXIMUM_ABOVE_SCOPE';
+export type MaximumError = 'MAXIMUM_BELOW_MINIMUM' | 'MAXIMUM_ABOVE_SCOPE' | 'MAXIMUM_ABOVE_LIMIT';
 export type MaximumResolution =
   | {
       ok: true;
@@ -101,22 +101,40 @@ export type MaximumResolution =
       maximum: number;
       /** `false` = the auditor left it empty and the maximum is the minimum. */
       auditorChosen: boolean;
+      /** Highest maximum allowed: the minimum plus `percentOverMinimum` %, never above the people in scope. */
+      ceiling: number;
     }
-  | { ok: false; error: MaximumError };
+  | { ok: false; error: MaximumError; ceiling: number };
+
+/** F+f (02/12/2026, decision 100): the maximum may be at most 50 % above the minimum. Configurable in settings. */
+export const DEFAULT_MAXIMUM_OVER_MINIMUM_PERCENT = 50;
+
+/** Highest maximum allowed: ⌊minimum × (100 + percent) / 100⌋ (30 → 45, 25 → 37), and never above the scope. */
+export function maximumCeiling(minimum: number, scopeSize: number, percentOverMinimum = DEFAULT_MAXIMUM_OVER_MINIMUM_PERCENT): number {
+  return Math.min(scopeSize, Math.floor((minimum * (100 + percentOverMinimum)) / 100));
+}
 
 /**
- * Maximum of completed interviews (decisions 65 and 87). Defaults to the minimum; the auditor may raise it up
- * to the people in scope. It is NOT capped by the loaded sample: people can be added while the audit runs
- * (the audit page warns when the maximum exceeds the sample).
+ * Maximum of completed interviews (decisions 65, 87 and 100). Defaults to the minimum; the auditor may raise it
+ * up to the minimum plus `percentOverMinimum` % (50 % by default: 30 → 45) and never above the people in scope.
+ * It is NOT capped by the loaded sample: people can be added while the audit runs (the audit page warns when
+ * the maximum exceeds the sample).
  * Returns `null` while the minimum itself is unknown (ranged bracket without the auditor's figure).
  */
-export function resolveMaximum(input: { minimum: number | null; requested?: number | null; scopeSize: number }): MaximumResolution | null {
+export function resolveMaximum(input: {
+  minimum: number | null;
+  requested?: number | null;
+  scopeSize: number;
+  percentOverMinimum?: number;
+}): MaximumResolution | null {
   const { minimum, requested, scopeSize } = input;
   if (minimum === null) return null;
-  if (requested == null) return { ok: true, maximum: minimum, auditorChosen: false };
-  if (requested < minimum) return { ok: false, error: 'MAXIMUM_BELOW_MINIMUM' };
-  if (requested > scopeSize) return { ok: false, error: 'MAXIMUM_ABOVE_SCOPE' };
-  return { ok: true, maximum: requested, auditorChosen: true };
+  const ceiling = maximumCeiling(minimum, scopeSize, input.percentOverMinimum);
+  if (requested == null) return { ok: true, maximum: minimum, auditorChosen: false, ceiling };
+  if (requested < minimum) return { ok: false, error: 'MAXIMUM_BELOW_MINIMUM', ceiling };
+  if (requested > scopeSize) return { ok: false, error: 'MAXIMUM_ABOVE_SCOPE', ceiling };
+  if (requested > ceiling) return { ok: false, error: 'MAXIMUM_ABOVE_LIMIT', ceiling };
+  return { ok: true, maximum: requested, auditorChosen: true, ceiling };
 }
 
 /** The campaign closes (`en_curso` → `finalizada`) as soon as completed interviews reach the maximum. */

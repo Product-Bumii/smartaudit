@@ -190,7 +190,7 @@ Campos que diligencia el auditor:
 - Auditor responsable: el auditor asignado a la organización que crea la campaña. *(Los auditores colaboradores se retiraron: decisión 41.)*
 - Nombre del mánager efr de la entidad (solo para referencia de codificación; la IA no lo menciona).
 - **Fecha de comienzo de las entrevistas** (sustituye a la fecha de la visita): la ventana abre ese día (ver 5.4).
-- **Máximo de entrevistas completadas**: por defecto, el mínimo de la tabla; el auditor puede subirlo, nunca por debajo del mínimo ni por encima de la población total. **No lo limita la muestra cargada** (se pueden añadir personas con la auditoría en curso; la ficha avisa si el máximo la supera; decisión 87). **Al alcanzarlo, la auditoría pasa de `en_curso` a `finalizada`** automáticamente (motivo `maximum_reached`) y los enlaces y códigos pendientes dejan de servir.
+- **Máximo de entrevistas completadas**: por defecto, el mínimo de la tabla; el auditor puede subirlo **hasta el mínimo más un 50 %** (redondeando hacia abajo; el porcentaje está en `settings`, decisión 100), nunca por debajo del mínimo ni por encima de la población total. **No lo limita la muestra cargada** (se pueden añadir personas con la auditoría en curso; la ficha avisa si el máximo la supera; decisión 87). **Al alcanzarlo, la auditoría pasa de `en_curso` a `finalizada`** automáticamente (motivo `maximum_reached`) y los enlaces y códigos pendientes dejan de servir.
 - Número total de personas en el alcance (cuenta ajena el día de la auditoría, sin subcontratas ni personal de ETT). **Es el único dato de la plantilla que se pide.**
 - Idiomas disponibles para los participantes (por defecto: es, en, pt, fr, solo los aprobados; el catalán no se ofrece).
 

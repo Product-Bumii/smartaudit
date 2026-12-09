@@ -110,6 +110,8 @@ const settingsSchema = new Schema(
   {
     key: { type: String, required: true, unique: true, default: 'global' },
     confidenceThreshold: { type: Number, required: true, default: 0.8 },
+    /** The maximum of completed interviews may be at most this % above the minimum (F+f, decision 100). */
+    maximumOverMinimumPercent: { type: Number, required: true, default: 50 },
     llmProvider: { type: String, required: true, default: 'mock' },
     mailFromName: { type: String, required: true, default: 'SmartAudit efr' },
     mailFromAddress: { type: String, required: true, default: 'no-reply@bumii.ai' },

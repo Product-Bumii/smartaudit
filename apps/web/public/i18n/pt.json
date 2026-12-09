@@ -172,7 +172,9 @@
     "mailFromName": "Nome visível do remetente",
     "mailFromAddress": "Endereço do remetente",
     "norms": "Normas disponíveis",
-    "normsHint": "Separadas por vírgulas, p. ex. 1000-1, 1000-2"
+    "normsHint": "Separadas por vírgulas, p. ex. 1000-1, 1000-2",
+    "maximumOverMinimum": "Máximo de entrevistas: % sobre o mínimo",
+    "maximumOverMinimumHint": "O/a auditor/a pode fixar no máximo o mínimo da tabela mais esta percentagem (50 % → com mínimo 30, máximo 45)."
   },
   "campaigns": {
     "title": "Auditorias",
@@ -255,7 +257,9 @@
     "interviewStartDateHint": "O período abre nesse dia e dura 10 dias úteis",
     "maxCompleted": "Máximo de entrevistas concluídas",
     "maxCompletedHint": "Vazio = o mínimo. Ao atingi-lo, a auditoria encerra automaticamente.",
-    "wellbeing": "Inclui a componente de Bem-estar (perguntas P11 a P15)"
+    "wellbeing": "Inclui a componente de Bem-estar (perguntas P11 a P15)",
+    "maxRange": "Permitido: entre {{minimum}} e {{ceiling}}",
+    "maxUpTo": "(máximo {{ceiling}})"
   },
   "questionStates": {
     "active": "Será perguntada",
@@ -388,7 +392,8 @@
     "TEXT_ANSWER_REQUIRED": "Responda por palavras suas.",
     "NOT_REVIEWABLE": "Esta resposta não está pendente de revisão.",
     "REPORT_ALREADY_GENERATED": "O relatório já foi gerado: as decisões não podem ser alteradas.",
-    "ACCESS_REVOKED": "O acesso desta pessoa foi revogado."
+    "ACCESS_REVOKED": "O acesso desta pessoa foi revogado.",
+    "MAXIMUM_ABOVE_LIMIT": "O máximo não pode ultrapassar {{ceiling}} entrevistas: o mínimo ({{minimum}}) mais {{percent}} %."
   },
   "brand": {
     "sideNote": "Para organizações com certificado efr em vigor."

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import table from '../../../seed/data/sampling-table-v1.json';
-import { maximumReached, resolveMaximum, resolveMinimum, validateSamplingTable, type SamplingBracket } from '../src/sampling';
+import { maximumCeiling, maximumReached, resolveMaximum, resolveMinimum, validateSamplingTable, type SamplingBracket } from '../src/sampling';
 
 const brackets = table.brackets as SamplingBracket[];
 
@@ -92,17 +92,27 @@ describe('validateSamplingTable', () => {
 
 describe('resolveMaximum (closes the campaign when reached)', () => {
   const base = { minimum: 20, scopeSize: 120 };
-  it('defaults to the minimum', () => {
-    expect(resolveMaximum(base)).toEqual({ ok: true, maximum: 20, auditorChosen: false });
-    expect(resolveMaximum({ ...base, requested: null })).toEqual({ ok: true, maximum: 20, auditorChosen: false });
+  it('defaults to the minimum; the ceiling is the minimum + 50 %', () => {
+    expect(resolveMaximum(base)).toEqual({ ok: true, maximum: 20, auditorChosen: false, ceiling: 30 });
+    expect(resolveMaximum({ ...base, requested: null })).toEqual({ ok: true, maximum: 20, auditorChosen: false, ceiling: 30 });
   });
-  it('accepts a figure between the minimum and the people in scope (boundaries included), whatever the sample', () => {
-    expect(resolveMaximum({ ...base, requested: 20 })).toEqual({ ok: true, maximum: 20, auditorChosen: true });
-    expect(resolveMaximum({ ...base, requested: 120 })).toEqual({ ok: true, maximum: 120, auditorChosen: true });
+  it('accepts a figure between the minimum and the ceiling (boundaries included), whatever the sample', () => {
+    expect(resolveMaximum({ ...base, requested: 20 })).toEqual({ ok: true, maximum: 20, auditorChosen: true, ceiling: 30 });
+    expect(resolveMaximum({ ...base, requested: 30 })).toEqual({ ok: true, maximum: 30, auditorChosen: true, ceiling: 30 });
   });
-  it('rejects a figure below the minimum or above the people in scope', () => {
-    expect(resolveMaximum({ ...base, requested: 19 })).toEqual({ ok: false, error: 'MAXIMUM_BELOW_MINIMUM' });
-    expect(resolveMaximum({ ...base, requested: 121 })).toEqual({ ok: false, error: 'MAXIMUM_ABOVE_SCOPE' });
+  it('rejects a figure below the minimum, above the people in scope or above the minimum + 50 %', () => {
+    expect(resolveMaximum({ ...base, requested: 19 })).toEqual({ ok: false, error: 'MAXIMUM_BELOW_MINIMUM', ceiling: 30 });
+    expect(resolveMaximum({ ...base, requested: 31 })).toEqual({ ok: false, error: 'MAXIMUM_ABOVE_LIMIT', ceiling: 30 });
+    expect(resolveMaximum({ ...base, requested: 121 })).toEqual({ ok: false, error: 'MAXIMUM_ABOVE_SCOPE', ceiling: 30 });
+  });
+  it('the ceiling: examples of F+f, rounding down, never above the scope, configurable percentage', () => {
+    expect(maximumCeiling(30, 1000)).toBe(45);
+    expect(maximumCeiling(50, 1000)).toBe(75);
+    expect(maximumCeiling(25, 1000)).toBe(37); // 37,5 → 37: never more than 50 % above
+    expect(maximumCeiling(14, 15)).toBe(15); // small organizations: the people in scope
+    expect(maximumCeiling(20, 1000, 0)).toBe(20);
+    expect(maximumCeiling(20, 1000, 100)).toBe(40);
+    expect(resolveMaximum({ ...base, requested: 40, percentOverMinimum: 100 })).toEqual({ ok: true, maximum: 40, auditorChosen: true, ceiling: 40 });
   });
   it('is unknown while the minimum is unknown', () => {
     expect(resolveMaximum({ ...base, minimum: null, requested: 50 })).toBeNull();

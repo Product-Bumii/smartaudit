@@ -15,6 +15,7 @@ como hecho; no se borra ni se renumera nada.
 | 4 | 25/11/2026 | Grupo de cambios 3 de F+f: tipos de auditoría inicial/renovación, componente de Bienestar (P11–P15), máximo sin tope por la muestra, sin lanzar/suspender/cancelar (decisiones 85–89) | Capturas nuevas hechas (25/11/2026, [informe-cambios-3.md](informe-cambios-3.md)); falta rehacer las antiguas de Fase 1 y Fase 2 |
 | 5 | 25/11/2026 | Entrevista conversada: respuesta escrita, frase que propone las respuestas, hasta 2 interacciones, explicaciones aprobadas, opción P2 «No he recibido información» (decisiones 90–93) | Capturas nuevas hechas (25/11/2026, [informe-cambios-3.md](informe-cambios-3.md)); falta rehacer las antiguas de Fase 2 |
 | 6 | 25/11/2026 | Cambios 4 (Fase 3), bloques 1 y 2: resultados, revisión del auditor, respuestas individuales y comentarios disociados (decisiones 94–97) | Hecho (25/11/2026): 17 capturas en `img/cambios4/` e [informe-cambios-4.md](informe-cambios-4.md) |
+| 7 | 02/12/2026 | Máximo de entrevistas: como mucho el mínimo + 50 % (decisión 100) | Pendiente |
 
 ---
 
@@ -182,4 +183,13 @@ conversada (decisiones 90–93).
 | Respuestas individuales | Aviso de confidencialidad antes de cargar; tabla con demográficos y respuestas (las decididas en la revisión, en negrita); aviso de grupos de menos de 3 personas; respuestas abiertas aparte |
 
 **Hecho (25/11/2026):** capturas en `img/cambios4/` (guion `e2e/presentation/cambios4.spec.ts`, servidor de pruebas con Gemini) y [informe-cambios-4.md](informe-cambios-4.md).
+
+## 7 · Máximo de entrevistas: mínimo + 50 % (02/12/2026)
+
+**Capturas que cambian:**
+
+| Captura | Qué cambia |
+|---|---|
+| Nueva / editar auditoría (Fase 1 · 16 y 17; cambios #3 · 02 y 03) | Bajo el máximo, «Permitido: entre 20 y 30»; con un máximo por encima, el error «El máximo no puede superar 30 entrevistas: el mínimo (20) más un 50 %». La captura 03 de cambios #3 (máximo 30 con mínimo 20) sigue siendo válida |
+| Configuración → Ajustes (superadmin) | Nuevo campo «Máximo de entrevistas: % sobre el mínimo» (50 %) |
 

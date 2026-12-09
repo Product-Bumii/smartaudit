@@ -73,7 +73,7 @@ export interface CampaignPreview {
   minimum:
     | { ok: true; minimum: number | null; requiresAuditorChoice: boolean; auditorChosen: boolean; bracket: { min: number; max: number | null; required: number; rangeMax?: number | null } }
     | { ok: false; error: string };
-  maximum: { ok: true; maximum: number; auditorChosen: boolean } | { ok: false; error: string } | null;
+  maximum: { ok: true; maximum: number; auditorChosen: boolean; ceiling: number } | { ok: false; error: string; ceiling: number } | null;
   window: CampaignDto['window'];
   windowWarnings: string[];
   questions: CampaignDto['activatedQuestions'];

@@ -172,7 +172,9 @@
     "mailFromName": "Sender display name",
     "mailFromAddress": "Sender address",
     "norms": "Available norms",
-    "normsHint": "Comma separated, e.g. 1000-1, 1000-2"
+    "normsHint": "Comma separated, e.g. 1000-1, 1000-2",
+    "maximumOverMinimum": "Maximum of interviews: % above the minimum",
+    "maximumOverMinimumHint": "Auditors may set at most the table minimum plus this percentage (50% → minimum 30, maximum 45)."
   },
   "campaigns": {
     "title": "Audits",
@@ -255,7 +257,9 @@
     "interviewStartDateHint": "The window opens that day and lasts 10 business days",
     "maxCompleted": "Maximum completed interviews",
     "maxCompletedHint": "Empty = the minimum. When it is reached, the audit closes automatically.",
-    "wellbeing": "Includes the Well-being component (questions P11 to P15)"
+    "wellbeing": "Includes the Well-being component (questions P11 to P15)",
+    "maxRange": "Allowed: between {{minimum}} and {{ceiling}}",
+    "maxUpTo": "(at most {{ceiling}})"
   },
   "questionStates": {
     "active": "Will be asked",
@@ -388,7 +392,8 @@
     "TEXT_ANSWER_REQUIRED": "Please answer in your own words.",
     "NOT_REVIEWABLE": "This answer is not waiting for review.",
     "REPORT_ALREADY_GENERATED": "The report has already been generated: decisions can no longer change.",
-    "ACCESS_REVOKED": "This person’s access has been revoked."
+    "ACCESS_REVOKED": "This person’s access has been revoked.",
+    "MAXIMUM_ABOVE_LIMIT": "The maximum cannot exceed {{ceiling}} interviews: the minimum ({{minimum}}) plus {{percent}}%."
   },
   "brand": {
     "sideNote": "For organizations with a valid efr certificate."

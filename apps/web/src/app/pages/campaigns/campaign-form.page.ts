@@ -84,7 +84,7 @@ import { TzDatePipe } from '../../shared/tz-date.pipe';
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>{{ 'campaignForm.maxCompleted' | translate }}</mat-label>
             <input matInput type="number" min="1" formControlName="maxCompleted" [placeholder]="defaultMaximum()" data-testid="cf-max" />
-            <mat-hint>{{ 'campaignForm.maxCompletedHint' | translate }}</mat-hint>
+            <mat-hint>{{ 'campaignForm.maxCompletedHint' | translate }}@if (preview()?.maximum; as mx) { {{ 'campaignForm.maxUpTo' | translate: { ceiling: mx.ceiling } }} }</mat-hint>
           </mat-form-field>
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>{{ 'campaignForm.efrManager' | translate }}</mat-label>
@@ -129,6 +129,9 @@ import { TzDatePipe } from '../../shared/tz-date.pipe';
           <div class="stat">
             <span class="value" data-testid="cf-maximum">{{ p.maximum?.ok ? $any(p.maximum).maximum : '—' }}</span>
             <span class="label">{{ 'campaigns.maximum' | translate }}</span>
+            @if (p.maximum && p.minimum.ok && p.minimum.minimum !== null) {
+              <span class="meta range" data-testid="cf-max-range">{{ 'campaignForm.maxRange' | translate: { minimum: p.minimum.minimum, ceiling: p.maximum.ceiling } }}</span>
+            }
             <span class="meta">{{ 'campaigns.maximumHint' | translate }}</span>
           </div>
           @if (p.window; as w) {

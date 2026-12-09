@@ -172,7 +172,9 @@
     "mailFromName": "Nom visible del remitent",
     "mailFromAddress": "Adreça del remitent",
     "norms": "Normes disponibles",
-    "normsHint": "Separades per comes, p. ex. 1000-1, 1000-2"
+    "normsHint": "Separades per comes, p. ex. 1000-1, 1000-2",
+    "maximumOverMinimum": "Màxim d’entrevistes: % sobre el mínim",
+    "maximumOverMinimumHint": "L’auditor/a pot fixar com a màxim el mínim de la taula més aquest percentatge (50 % → amb mínim 30, màxim 45)."
   },
   "campaigns": {
     "title": "Auditories",
@@ -255,7 +257,9 @@
     "interviewStartDateHint": "La finestra s'obre aquell dia i dura 10 dies feiners",
     "maxCompleted": "Màxim d'entrevistes completades",
     "maxCompletedHint": "Buit = el mínim. En arribar-hi, l'auditoria es tanca automàticament.",
-    "wellbeing": "Inclou el component de Benestar (preguntes P11 a P15)"
+    "wellbeing": "Inclou el component de Benestar (preguntes P11 a P15)",
+    "maxRange": "Permès: entre {{minimum}} i {{ceiling}}",
+    "maxUpTo": "(màxim {{ceiling}})"
   },
   "questionStates": {
     "active": "Es preguntarà",
@@ -388,7 +392,8 @@
     "TEXT_ANSWER_REQUIRED": "Respon amb les teves paraules.",
     "NOT_REVIEWABLE": "Aquesta resposta no està pendent de revisió.",
     "REPORT_ALREADY_GENERATED": "L’informe ja s’ha generat: les decisions no es poden canviar.",
-    "ACCESS_REVOKED": "L’accés d’aquesta persona està revocat."
+    "ACCESS_REVOKED": "L’accés d’aquesta persona està revocat.",
+    "MAXIMUM_ABOVE_LIMIT": "El màxim no pot superar {{ceiling}} entrevistes: el mínim ({{minimum}}) més un {{percent}} %."
   },
   "brand": {
     "sideNote": "Per a organitzacions amb certificat efr vigent."

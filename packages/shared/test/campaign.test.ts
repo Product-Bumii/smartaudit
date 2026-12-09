@@ -97,7 +97,7 @@ describe('deriveM1Campaign', () => {
   it('computes minimum, window and question states', () => {
     const d = deriveM1Campaign(input);
     expect(d.minimum).toMatchObject({ ok: true, minimum: 20 });
-    expect(d.maximum).toEqual({ ok: true, maximum: 20, auditorChosen: false });
+    expect(d.maximum).toEqual({ ok: true, maximum: 20, auditorChosen: false, ceiling: 30 });
     expect(d.window?.openDate).toBe('2026-11-06');
     expect(d.windowError).toBeNull();
     expect(d.windowWarnings).toEqual(['OPENS_IN_PAST']);
@@ -105,9 +105,11 @@ describe('deriveM1Campaign', () => {
     expect(d.questions.find((q) => q.code === 'P9')?.state).toBe('inactive');
   });
 
-  it('applies the maximum chosen by the auditor (up to the people in scope)', () => {
-    expect(deriveM1Campaign({ ...input, maxCompleted: 30 }).maximum).toEqual({ ok: true, maximum: 30, auditorChosen: true });
-    expect(deriveM1Campaign({ ...input, maxCompleted: 121 }).maximum).toEqual({ ok: false, error: 'MAXIMUM_ABOVE_SCOPE' });
+  it('applies the maximum chosen by the auditor (up to the minimum + 50 %, configurable)', () => {
+    expect(deriveM1Campaign({ ...input, maxCompleted: 30 }).maximum).toEqual({ ok: true, maximum: 30, auditorChosen: true, ceiling: 30 });
+    expect(deriveM1Campaign({ ...input, maxCompleted: 31 }).maximum).toEqual({ ok: false, error: 'MAXIMUM_ABOVE_LIMIT', ceiling: 30 });
+    expect(deriveM1Campaign({ ...input, maxCompleted: 31, maximumOverMinimumPercent: 60 }).maximum).toEqual({ ok: true, maximum: 31, auditorChosen: true, ceiling: 32 });
+    expect(deriveM1Campaign({ ...input, maxCompleted: 121 }).maximum).toEqual({ ok: false, error: 'MAXIMUM_ABOVE_SCOPE', ceiling: 30 });
   });
 
   it('the Bienestar component activates P11–P15', () => {

@@ -11,6 +11,7 @@ interface Settings {
   mailFromName: string;
   mailFromAddress: string;
   norms: string[];
+  maximumOverMinimumPercent: number;
 }
 
 /**
@@ -32,6 +33,12 @@ interface Settings {
             <input matInput formControlName="norms" />
             <mat-hint>{{ 'settings.normsHint' | translate }}</mat-hint>
           </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'settings.maximumOverMinimum' | translate }}</mat-label>
+            <input matInput type="number" min="0" max="500" formControlName="maximumOverMinimumPercent" data-testid="settings-max-over-min" />
+            <span matTextSuffix>%</span>
+            <mat-hint>{{ 'settings.maximumOverMinimumHint' | translate }}</mat-hint>
+          </mat-form-field>
         </div>
       </section>
       <button mat-flat-button type="submit" [disabled]="form.invalid">{{ 'common.save' | translate }}</button>
@@ -45,11 +52,12 @@ export class SettingsPage implements OnInit {
     mailFromName: ['', Validators.required],
     mailFromAddress: ['', [Validators.required, Validators.email]],
     norms: ['', Validators.required],
+    maximumOverMinimumPercent: [50, [Validators.required, Validators.min(0), Validators.max(500)]],
   });
 
   async ngOnInit(): Promise<void> {
     const { item } = await this.api.get<{ item: Settings }>('/config/settings');
-    this.form.reset({ mailFromName: item.mailFromName, mailFromAddress: item.mailFromAddress, norms: item.norms.join(', ') });
+    this.form.reset({ mailFromName: item.mailFromName, mailFromAddress: item.mailFromAddress, norms: item.norms.join(', '), maximumOverMinimumPercent: item.maximumOverMinimumPercent ?? 50 });
   }
 
   async save(): Promise<void> {
@@ -59,6 +67,7 @@ export class SettingsPage implements OnInit {
         mailFromName: v.mailFromName,
         mailFromAddress: v.mailFromAddress,
         norms: v.norms.split(',').map((s) => s.trim()).filter(Boolean),
+        maximumOverMinimumPercent: Number(v.maximumOverMinimumPercent),
       });
       this.notify.ok('common.saved');
     } catch (e) {

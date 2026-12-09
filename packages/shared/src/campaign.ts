@@ -12,6 +12,8 @@ export interface M1DerivationInput {
   auditorMinimum?: number | null;
   /** Maximum of completed interviews requested by the auditor (`null` = the minimum). */
   maxCompleted?: number | null;
+  /** Settings: how far above the minimum the maximum may go (50 by default, decision 100). */
+  maximumOverMinimumPercent?: number;
   interviewStartDate: string;
   timeZone: string;
   brackets: readonly SamplingBracket[];
@@ -49,6 +51,7 @@ export function deriveM1Campaign(input: M1DerivationInput): M1Derivation {
     minimum: minimum.ok ? minimum.minimum : null,
     requested: input.maxCompleted,
     scopeSize: input.scopeSize,
+    percentOverMinimum: input.maximumOverMinimumPercent,
   });
   return {
     minimum,

@@ -2,6 +2,7 @@ import {
   canTransition,
   campaignAccess,
   maximumReached,
+  DEFAULT_MAXIMUM_OVER_MINIMUM_PERCENT,
   deriveM1Campaign,
   isSuperadmin,
   objectIdSchema,
@@ -77,6 +78,7 @@ export async function computeCampaign(
     scopeSize: input.scopeSize,
     auditorMinimum: input.auditorMinimum ?? null,
     maxCompleted: input.maxCompleted ?? null,
+    maximumOverMinimumPercent: settings.maximumOverMinimumPercent ?? DEFAULT_MAXIMUM_OVER_MINIMUM_PERCENT,
     interviewStartDate: input.interviewStartDate,
     timeZone: org.timeZone,
     brackets: conf.table.brackets as SamplingBracket[],
@@ -93,7 +95,12 @@ export async function computeCampaign(
   }
   if (derivation.windowError) problems.push({ code: 'INVALID_START_DATE', details: { reason: derivation.windowError } });
   const max = derivation.maximum;
-  if (max && !max.ok) problems.push({ code: max.error, details: { minimum: m0(derivation), scopeSize: input.scopeSize } });
+  if (max && !max.ok) {
+    problems.push({
+      code: max.error,
+      details: { minimum: m0(derivation), scopeSize: input.scopeSize, ceiling: max.ceiling, percent: settings.maximumOverMinimumPercent ?? DEFAULT_MAXIMUM_OVER_MINIMUM_PERCENT },
+    });
+  }
 
   const m = derivation.minimum;
   const set = {

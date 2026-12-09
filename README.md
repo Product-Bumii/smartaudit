@@ -120,7 +120,7 @@ Se regeneran con `npx tsx seed/generate-samples.ts`.
   ve el estado y el avance agregado; nunca la muestra, los códigos ni las respuestas.
 - **Auditor:**
   - Ve sus organizaciones asignadas y crea y edita auditorías M1 para ellas, con **cálculo automático** del mínimo de
-    entrevistas completadas, el **máximo** (al alcanzarlo la auditoría se cierra sola), la **ventana de participación**
+    entrevistas completadas, el **máximo** (como mucho el mínimo + 50 %, configurable; al alcanzarlo la auditoría se cierra sola), la **ventana de participación**
     (abre el día de comienzo de las entrevistas y dura 10 días hábiles, de lunes a viernes) y las **preguntas activadas**.
   - Descarga la plantilla de muestra (Excel/CSV), la sube y ve **errores fila a fila** (si hay errores no se carga nada).
   - Ve el resumen de la muestra: valores distintos de centro y tipo de puesto, distribución por sexo y edad, avisos de

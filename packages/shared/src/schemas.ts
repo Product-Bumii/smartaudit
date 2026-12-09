@@ -128,6 +128,8 @@ export const questionnaireLanguageSchema = z.object({ lang: languageSchema });
 
 export const settingsUpdateSchema = z.object({
   confidenceThreshold: z.number().min(0).max(1).optional(),
+  /** Maximum of completed interviews: at most this % above the minimum (decision 100). */
+  maximumOverMinimumPercent: z.number().int().min(0).max(500).optional(),
   llmProvider: z.string().min(1).max(50).optional(),
   mailFromName: z.string().min(1).max(100).optional(),
   mailFromAddress: emailSchema.optional(),

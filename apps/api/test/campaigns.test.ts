@@ -78,16 +78,28 @@ describe('campaign creation and derived values', () => {
     expect(res.body.windowWarnings).toContain('START_NOT_BUSINESS_DAY');
   });
 
-  it('maximum of completed interviews: defaults to the minimum, may be raised within scope and sample', async () => {
-    const preview = await request(env.app).post('/api/campaigns/preview').set('Cookie', auditor).send(campaignInput({ maxCompleted: 40 })).expect(200);
-    expect(preview.body.maximum).toEqual({ ok: true, maximum: 40, auditorChosen: true });
+  it('maximum of completed interviews: defaults to the minimum, may be raised up to the minimum + 50 % (F+f)', async () => {
+    const preview = await request(env.app).post('/api/campaigns/preview').set('Cookie', auditor).send(campaignInput({ maxCompleted: 30 })).expect(200);
+    expect(preview.body.maximum).toEqual({ ok: true, maximum: 30, auditorChosen: true, ceiling: 30 });
     const low = await request(env.app).post('/api/campaigns').set('Cookie', auditor).send(campaignInput({ maxCompleted: 19 })).expect(422);
     expect(low.body.error.details.problems[0]).toMatchObject({ code: 'MAXIMUM_BELOW_MINIMUM', details: { minimum: 20 } });
+    const over = await request(env.app).post('/api/campaigns').set('Cookie', auditor).send(campaignInput({ maxCompleted: 31 })).expect(422);
+    expect(over.body.error.details.problems[0]).toMatchObject({ code: 'MAXIMUM_ABOVE_LIMIT', details: { minimum: 20, ceiling: 30, percent: 50 } });
     const high = await request(env.app).post('/api/campaigns').set('Cookie', auditor).send(campaignInput({ maxCompleted: 121 })).expect(422);
     expect(high.body.error.details.problems[0].code).toBe('MAXIMUM_ABOVE_SCOPE');
-    const ok = await request(env.app).post('/api/campaigns').set('Cookie', auditor).send(campaignInput({ maxCompleted: 35 })).expect(201);
-    expect(ok.body.campaign.m1Config.maxCompleted).toBe(35);
-    expect(ok.body.campaign.sampling.maximum).toBe(35);
+    const ok = await request(env.app).post('/api/campaigns').set('Cookie', auditor).send(campaignInput({ maxCompleted: 25 })).expect(201);
+    expect(ok.body.campaign.m1Config.maxCompleted).toBe(25);
+    expect(ok.body.campaign.sampling.maximum).toBe(25);
+  });
+
+  it('the percentage over the minimum is a setting that superadmins change without redeploying', async () => {
+    const superadmin = await sessionFor(env, SEED_USERS.superFundacion);
+    await request(env.app).put('/api/config/settings').set('Cookie', superadmin).send({ maximumOverMinimumPercent: 100 }).expect(200);
+    const preview = await request(env.app).post('/api/campaigns/preview').set('Cookie', auditor).send(campaignInput({ maxCompleted: 40 })).expect(200);
+    expect(preview.body.maximum).toEqual({ ok: true, maximum: 40, auditorChosen: true, ceiling: 40 });
+    await request(env.app).put('/api/config/settings').set('Cookie', superadmin).send({ maximumOverMinimumPercent: 50 }).expect(200);
+    expect((await request(env.app).get('/api/config/settings').set('Cookie', superadmin).expect(200)).body.item.maximumOverMinimumPercent).toBe(50);
+    await request(env.app).put('/api/config/settings').set('Cookie', superadmin).send({ maximumOverMinimumPercent: -1 }).expect(400);
   });
 
   it('provides form options', async () => {
@@ -260,9 +272,11 @@ describe('sample template, upload and validation', () => {
     expect(res.body.campaign.status).toBe('muestra_cargada');
   });
 
-  it('editing accepts a maximum above the loaded sample (people can be added later), never above the scope', async () => {
-    const res = await request(env.app).put(`/api/campaigns/${campaignId}`).set('Cookie', auditor).send(campaignInput({ scopeSize: 600, maxCompleted: 100 })).expect(200);
-    expect(res.body.campaign.sampling).toMatchObject({ minimum: 52, maximum: 100 });
+  it('editing accepts a maximum above the loaded sample (people can be added later), up to the minimum + 50 %, never above the scope', async () => {
+    const res = await request(env.app).put(`/api/campaigns/${campaignId}`).set('Cookie', auditor).send(campaignInput({ scopeSize: 600, maxCompleted: 78 })).expect(200);
+    expect(res.body.campaign.sampling).toMatchObject({ minimum: 52, maximum: 78 });
+    const over = await request(env.app).put(`/api/campaigns/${campaignId}`).set('Cookie', auditor).send(campaignInput({ scopeSize: 600, maxCompleted: 79 })).expect(422);
+    expect(over.body.error.details.problems[0]).toMatchObject({ code: 'MAXIMUM_ABOVE_LIMIT', details: { ceiling: 78 } });
     const high = await request(env.app).put(`/api/campaigns/${campaignId}`).set('Cookie', auditor).send(campaignInput({ scopeSize: 600, maxCompleted: 601 })).expect(422);
     expect(high.body.error.details.problems[0].code).toBe('MAXIMUM_ABOVE_SCOPE');
   });

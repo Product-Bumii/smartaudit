@@ -172,7 +172,9 @@
     "mailFromName": "Nom affiché de l'expéditeur",
     "mailFromAddress": "Adresse de l'expéditeur",
     "norms": "Normes disponibles",
-    "normsHint": "Séparées par des virgules, p. ex. 1000-1, 1000-2"
+    "normsHint": "Séparées par des virgules, p. ex. 1000-1, 1000-2",
+    "maximumOverMinimum": "Maximum d’entretiens : % au-dessus du minimum",
+    "maximumOverMinimumHint": "L’auditeur peut fixer au plus le minimum du tableau plus ce pourcentage (50 % → minimum 30, maximum 45)."
   },
   "campaigns": {
     "title": "Audits",
@@ -255,7 +257,9 @@
     "interviewStartDateHint": "La période s'ouvre ce jour-là et dure 10 jours ouvrés",
     "maxCompleted": "Maximum d'entretiens complétés",
     "maxCompletedHint": "Vide = le minimum. Une fois atteint, l'audit se clôture automatiquement.",
-    "wellbeing": "Inclut le volet Bien-être (questions P11 à P15)"
+    "wellbeing": "Inclut le volet Bien-être (questions P11 à P15)",
+    "maxRange": "Autorisé : entre {{minimum}} et {{ceiling}}",
+    "maxUpTo": "(au plus {{ceiling}})"
   },
   "questionStates": {
     "active": "Sera posée",
@@ -388,7 +392,8 @@
     "TEXT_ANSWER_REQUIRED": "Répondez avec vos propres mots.",
     "NOT_REVIEWABLE": "Cette réponse n’est pas en attente de révision.",
     "REPORT_ALREADY_GENERATED": "Le rapport est déjà généré : les décisions ne peuvent plus être modifiées.",
-    "ACCESS_REVOKED": "L’accès de cette personne a été révoqué."
+    "ACCESS_REVOKED": "L’accès de cette personne a été révoqué.",
+    "MAXIMUM_ABOVE_LIMIT": "Le maximum ne peut pas dépasser {{ceiling}} entretiens : le minimum ({{minimum}}) plus {{percent}} %."
   },
   "brand": {
     "sideNote": "Pour les organisations titulaires d'un certificat efr en vigueur."
