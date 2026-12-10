@@ -167,6 +167,7 @@
     "confirmApprove": "Approve the {{lang}} translation?",
     "approved": "Language approved",
     "explanation": "Explanation for the AI",
+    "rephrasing": "Approved rephrasing (the AI uses it when asking again)",
     "conversation": "Conversation · up to {{n}} follow-ups"
   },
   "settings": {

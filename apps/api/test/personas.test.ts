@@ -119,7 +119,7 @@ describe('40 synthetic personas', () => {
     for (const r of results) {
       for (const m of r.final.messages.filter((x) => x.kind === 'clarification')) {
         const q = questions.find((x) => x.code === m.questionCode)!;
-        const approved = [q.text, q.answerHint, q.explanation].map((t) => (t ? localized(t, 'es') : '')).filter(Boolean);
+        const approved = [q.text, q.rephrasing, q.answerHint, q.explanation].map((t) => (t ? localized(t, 'es') : '')).filter(Boolean);
         const own = fold(approved.reduce((text, a) => text.split(a).join(' '), m.text));
         const named = q.options.filter((o) => own.includes(fold(localized(o.label, 'es')))).length;
         expect([0, q.options.length]).toContain(named);

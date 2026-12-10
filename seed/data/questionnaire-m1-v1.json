@@ -1,9 +1,9 @@
 {
   "module": "M1",
   "version": 1,
-  "revision": 3,
+  "revision": 4,
   "title": "Cuestionario Oficial M1",
-  "source": "Hoja «Cuestionario Oficial M1» de SmartAudit_efr_M1_Plan_y_Preguntas (F+f) (2) 4 nov.xlsx · P11–P15 (Bienestar): tabla facilitada por F+f el 25/11/2026 · Entrevista conversada (decisiones 90–92, 25/11/2026): frases de respuesta, explicaciones y opción P2 «No he recibido información» redactadas por Bumii, pendientes de aprobación de F+f · Cálculo de resultados (cambios 4, decisión 95): P8 excluye «No sabe / No contesta» de la base",
+  "source": "Hoja «Cuestionario Oficial M1» de SmartAudit_efr_M1_Plan_y_Preguntas (F+f) (2) 4 nov.xlsx · P11–P15 (Bienestar): tabla facilitada por F+f el 25/11/2026 · Entrevista conversada (decisiones 90–92, 25/11/2026): frases de respuesta, explicaciones y opción P2 «No he recibido información» redactadas por Bumii, pendientes de aprobación de F+f · Cálculo de resultados (cambios 4, decisión 95): P8 excluye «No sabe / No contesta» de la base · Revisión 4 (decisión 108): reformulaciones aprobadas por F+f (columna «Observaciones de Explicación IA») y texto oficial de P1 sin «(Empresa Familiarmente Responsable)»",
   "languages": [
     {
       "lang": "es",
@@ -33,11 +33,11 @@
       "order": 10,
       "type": "single",
       "text": {
-        "es": "¿Conoce o ha oído hablar de la existencia del Modelo efr (Empresa Familiarmente Responsable) en la organización?",
-        "en": "Do you know about, or have you heard of, the efr Model (Family Responsible Company) in the organization?",
-        "ca": "Coneix o ha sentit parlar de l'existència del Model efr (Empresa Familiarment Responsable) a l'organització?",
-        "pt": "Conhece ou já ouviu falar da existência do Modelo efr (Empresa Familiarmente Responsável) na organização?",
-        "fr": "Connaissez-vous ou avez-vous entendu parler de l'existence du Modèle efr (Entreprise Familialement Responsable) dans l'organisation ?"
+        "es": "¿Conoce o ha oído hablar de la existencia del Modelo efr de gestión de la conciliación en la organización?",
+        "en": "Do you know about, or have you heard of, the efr Model for managing work-life balance in the organization?",
+        "ca": "Coneix o ha sentit parlar de l’existència del Model efr de gestió de la conciliació a l’organització?",
+        "pt": "Conhece ou já ouviu falar da existência do Modelo efr de gestão da conciliação na organização?",
+        "fr": "Connaissez-vous ou avez-vous entendu parler de l’existence du Modèle efr de gestion de la conciliation dans l’organisation ?"
       },
       "answerMode": "text",
       "answerHint": {
@@ -53,6 +53,13 @@
         "pt": "O Modelo efr (Empresa Familiarmente Responsável) é um modelo de gestão promovido pela Fundação Másfamilia, com o qual as organizações promovem a conciliação entre a vida pessoal, familiar e profissional. As organizações que o aplicam e são aprovadas numa auditoria obtêm o certificado efr.",
         "fr": "Le Modèle efr (Entreprise Familialement Responsable) est un modèle de gestion promu par la Fondation Másfamilia, grâce auquel les organisations favorisent l’équilibre entre vie personnelle, familiale et professionnelle. Les organisations qui l’appliquent et réussissent un audit obtiennent le certificat efr.",
         "ca": "El Model efr (Empresa Familiarment Responsable) és un model de gestió promogut per la Fundació Másfamilia amb el qual les organitzacions impulsen la conciliació de la vida personal, familiar i laboral. Les organitzacions que l'apliquen i superen una auditoria obtenen el certificat efr."
+      },
+      "rephrasing": {
+        "es": "¿Conoce o ha oído hablar de la existencia del Modelo efr de gestión de la conciliación en su entidad?",
+        "en": "Do you know or have you heard of the efr Model for managing work-life balance in your organization?",
+        "pt": "Conhece ou já ouviu falar da existência do Modelo efr de gestão da conciliação na sua entidade?",
+        "fr": "Connaissez-vous ou avez-vous entendu parler du Modèle efr de gestion de la conciliation dans votre entité ?",
+        "ca": "Coneix o ha sentit parlar de l’existència del Model efr de gestió de la conciliació a la seva entitat?"
       },
       "options": [
         {
@@ -228,6 +235,13 @@
         "fr": "Le/la Manager efr est la personne de votre organisation qui coordonne le Modèle efr : il/elle promeut les mesures de conciliation et répond aux questions et suggestions du personnel à leur sujet.",
         "ca": "El Mànager efr és la persona de la seva organització que coordina el Model efr: impulsa les mesures de conciliació i atén els dubtes i suggeriments de la plantilla sobre aquestes mesures."
       },
+      "rephrasing": {
+        "es": "¿Sabe quién es la persona responsable de la gestión del modelo efr (mánager efr) en su entidad?",
+        "en": "Do you know who the person responsible for managing the efr model (efr manager) in your organization is?",
+        "pt": "Sabe quem é a pessoa responsável pela gestão do modelo efr (gestor/a efr) na sua entidade?",
+        "fr": "Savez-vous qui est la personne responsable de la gestion du modèle efr (manager efr) dans votre entité ?",
+        "ca": "Sap qui és la persona responsable de la gestió del model efr (mànager efr) a la seva entitat?"
+      },
       "options": [
         {
           "code": "SI",
@@ -294,6 +308,13 @@
         "pt": "A Fundação Másfamilia, que promove o Modelo efr, disponibiliza às pessoas que trabalham em organizações efr um canal para comunicarem diretamente com ela, por exemplo para colocar dúvidas ou fazer sugestões sobre a conciliação.",
         "fr": "La Fondation Másfamilia, qui promeut le Modèle efr, met à la disposition des personnes qui travaillent dans des organisations efr un canal pour la contacter directement, par exemple pour poser des questions ou faire des suggestions sur la conciliation.",
         "ca": "La Fundació Másfamilia, que promou el Model efr, ofereix a les persones que treballen en organitzacions efr un canal per comunicar-se directament amb ella, per exemple per fer consultes o suggeriments sobre la conciliació."
+      },
+      "rephrasing": {
+        "es": "¿Le han informado o sabe de la existencia de un canal de comunicación directo con Fundación Másfamilia para la gestión de reclamaciones relativas a la conciliación?",
+        "en": "Have you been told about, or do you know of, a direct communication channel with the Fundación Másfamilia for handling complaints about work-life balance?",
+        "pt": "Foi informado/a ou sabe da existência de um canal de comunicação direto com a Fundación Másfamilia para a gestão de reclamações relativas à conciliação?",
+        "fr": "Vous a-t-on informé·e ou savez-vous qu’il existe un canal de communication direct avec la Fundación Másfamilia pour traiter les réclamations relatives à la conciliation ?",
+        "ca": "L’han informat o sap que existeix un canal de comunicació directe amb la Fundación Másfamilia per a la gestió de reclamacions relatives a la conciliació?"
       },
       "options": [
         {
@@ -362,6 +383,13 @@
         "fr": "Ce sont les mesures que votre organisation met à la disposition du personnel pour faciliter l’équilibre entre vie personnelle, familiale et professionnelle. Elles sont généralement réunies dans un catalogue ou un document de mesures efr.",
         "ca": "Són les mesures que la seva organització posa a disposició de la plantilla per facilitar la conciliació de la vida personal, familiar i laboral. Solen estar recollides en un catàleg o document de mesures efr."
       },
+      "rephrasing": {
+        "es": "¿Conoce el catálogo de medidas de conciliación efr que ofrece su entidad?",
+        "en": "Do you know the catalogue of efr work-life balance measures that your organization offers?",
+        "pt": "Conhece o catálogo de medidas de conciliação efr que a sua entidade oferece?",
+        "fr": "Connaissez-vous le catalogue de mesures de conciliation efr que propose votre entité ?",
+        "ca": "Coneix el catàleg de mesures de conciliació efr que ofereix la seva entitat?"
+      },
       "options": [
         {
           "code": "SI",
@@ -428,6 +456,13 @@
         "pt": "Trata-se de comparar a conciliação na sua organização com o que observa ou conhece de outras empresas à sua volta.",
         "fr": "Il s’agit de comparer la conciliation dans votre organisation avec ce que vous observez ou connaissez d’autres entreprises de votre entourage.",
         "ca": "Es tracta de comparar com és la conciliació a la seva organització amb el que vostè observa o coneix d'altres empreses del seu entorn."
+      },
+      "rephrasing": {
+        "es": "En comparación con otras empresas de su entorno, ¿cómo valora las posibilidades de conciliar su vida personal, familiar y laboral en su entidad?",
+        "en": "Compared with other companies around you, how do you rate the possibilities of balancing your personal, family and working life in your organization?",
+        "pt": "Em comparação com outras empresas do seu meio, como avalia as possibilidades de conciliar a sua vida pessoal, familiar e profissional na sua entidade?",
+        "fr": "Par rapport à d’autres entreprises de votre environnement, comment évaluez-vous les possibilités de concilier votre vie personnelle, familiale et professionnelle dans votre entité ?",
+        "ca": "En comparació amb altres empreses del seu entorn, com valora les possibilitats de conciliar la seva vida personal, familiar i laboral a la seva entitat?"
       },
       "options": [
         {
@@ -836,6 +871,13 @@
         "fr": "La question est de savoir si, ces dernières années, par exemple depuis la certification précédente, vous avez remarqué des améliorations de la conciliation dans votre entreprise, et dans quelle mesure.",
         "ca": "Es pregunta si en els darrers anys, per exemple des de la certificació anterior, ha notat millores en la conciliació a la seva empresa, i en quina mesura."
       },
+      "rephrasing": {
+        "es": "¿Considera que las condiciones para conciliar su vida personal, familiar y laboral han mejorado en su entidad durante los últimos años?",
+        "en": "Do you consider that the conditions for balancing your personal, family and working life have improved in your organization in recent years?",
+        "pt": "Considera que as condições para conciliar a sua vida pessoal, familiar e profissional melhoraram na sua entidade nos últimos anos?",
+        "fr": "Estimez-vous que les conditions pour concilier votre vie personnelle, familiale et professionnelle se sont améliorées dans votre entité ces dernières années ?",
+        "ca": "Considera que les condicions per conciliar la seva vida personal, familiar i laboral han millorat a la seva entitat durant els darrers anys?"
+      },
       "results": {
         "excludeFromBase": [
           "NS_NC"
@@ -921,6 +963,13 @@
         "pt": "Pergunta-se a sua opinião pessoal: se acha que a sua empresa se destaca de forma excecional em matéria de conciliação.",
         "fr": "On vous demande votre avis personnel : pensez-vous que votre entreprise se distingue de manière remarquable en matière de conciliation ?",
         "ca": "Es pregunta la seva opinió personal: si creu que la seva empresa destaca de manera excel·lent en matèria de conciliació."
+      },
+      "rephrasing": {
+        "es": "¿Cree que su entidad es excelente en conciliación?",
+        "en": "Do you think your organization is excellent at work-life balance?",
+        "pt": "Considera que a sua entidade é excelente em conciliação?",
+        "fr": "Pensez-vous que votre entité est excellente en matière de conciliation ?",
+        "ca": "Creu que la seva entitat és excel·lent en conciliació?"
       },
       "options": [
         {
@@ -1230,6 +1279,13 @@
         "ca": "Vol afegir algun comentari sobre la conciliació a la seva entitat?",
         "pt": "Quer acrescentar algum comentário sobre a conciliação na sua entidade?",
         "fr": "Souhaitez-vous ajouter un commentaire sur la conciliation dans votre entité ?"
+      },
+      "rephrasing": {
+        "es": "¿Desea añadir algún comentario sobre la conciliación en su entidad, las medidas efr, su aplicación en el día a día o cualquier otro aspecto que considere relevante? Puede compartir libremente sus experiencias, opiniones, inquietudes o sugerencias de mejora.",
+        "en": "Would you like to add any comment about work-life balance in your organization, the efr measures, how they are applied day to day or anything else you consider relevant? Feel free to share your experiences, opinions, concerns or suggestions for improvement.",
+        "pt": "Deseja acrescentar algum comentário sobre a conciliação na sua entidade, as medidas efr, a sua aplicação no dia a dia ou qualquer outro aspeto que considere relevante? Pode partilhar livremente as suas experiências, opiniões, preocupações ou sugestões de melhoria.",
+        "fr": "Souhaitez-vous ajouter un commentaire sur la conciliation dans votre entité, les mesures efr, leur application au quotidien ou tout autre aspect que vous jugez pertinent ? Vous pouvez partager librement vos expériences, opinions, préoccupations ou suggestions d’amélioration.",
+        "ca": "Vol afegir algun comentari sobre la conciliació a la seva entitat, les mesures efr, la seva aplicació en el dia a dia o qualsevol altre aspecte que consideri rellevant? Pot compartir lliurement les seves experiències, opinions, inquietuds o suggeriments de millora."
       },
       "options": [],
       "activation": {

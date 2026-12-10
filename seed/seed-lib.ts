@@ -56,7 +56,11 @@ export const SEED_ORGS = {
   ES2: { name: 'Montaña Textil S.L. (sintética)', country: 'ES', timeZone: 'Europe/Madrid', defaultLanguage: 'es' },
 } as const;
 
-export async function runSeed(crypto: FieldCrypto, log: (m: string) => void = console.log): Promise<void> {
+/**
+ * `questionnaireOnly`: only publishes the new questionnaire version, if the seed file brings changes (servers
+ * already seeded: `node seed.cjs --questionnaire-only`; users, entities and organizations are not touched).
+ */
+export async function runSeed(crypto: FieldCrypto, log: (m: string) => void = console.log, opts: { questionnaireOnly?: boolean } = {}): Promise<void> {
   await syncAllIndexes();
   await getSettings();
 
@@ -81,6 +85,7 @@ export async function runSeed(crypto: FieldCrypto, log: (m: string) => void = co
   }
 
   await syncQuestionnaireWithSeed(log);
+  if (opts.questionnaireOnly) return;
 
 
   const upsertUser = async (email: string, role: Role, auditEntityId: Types.ObjectId | null) => {
@@ -123,18 +128,21 @@ export async function runSeed(crypto: FieldCrypto, log: (m: string) => void = co
 
 /**
  * Question fields taken from the seed file when its revision is newer than the published questionnaire:
- * revision 2 = conversational interview (decisions 90–92); revision 3 = results base (P8, decision 95).
+ * revision 2 = conversational interview (decisions 90–92); revision 3 = results base (P8, decision 95);
+ * revision 4 = approved rephrasings (decision 108).
  */
-const REVISED_FIELDS = ['answerMode', 'answerHint', 'explanation', 'maxClarifications', 'results'] as const;
-const REVISION_NOTES: Record<number, string> = { 2: 'entrevista conversada', 3: 'cálculo de resultados' };
+const REVISED_FIELDS = ['answerMode', 'answerHint', 'explanation', 'rephrasing', 'maxClarifications', 'results'] as const;
+const REVISION_NOTES: Record<number, string> = { 2: 'entrevista conversada', 3: 'cálculo de resultados', 4: 'reformulaciones aprobadas por F+f y texto de P1' };
+/** Official texts F+f changed in a revision (every language of the seed replaces the published one). */
+const REVISED_TEXTS: Record<number, string[]> = { 4: ['P1'] };
 
 /**
  * Existing databases: publish a NEW version of the latest published M1 questionnaire when the seed file brings
  * - languages it lacks (e.g. pt, fr; pending approval),
  * - questions it lacks (e.g. P11–P15 Bienestar, change group 3),
  * - a newer seed revision (2 = conversational interview: answer mode, answer hints, explanations, 2 follow-ups
- *   and option P2 «No he recibido información»; 3 = results base of P8; texts and labels already published are
- *   kept).
+ *   and option P2 «No he recibido información»; 3 = results base of P8; 4 = approved rephrasings and the new
+ *   official text of P1; other texts and labels already published are kept).
  * Everything is merged by question/option code. Published versions are never edited; campaigns keep their own
  * snapshot. Nothing is done while a draft exists.
  */
@@ -178,6 +186,9 @@ async function syncQuestionnaireWithSeed(log: (m: string) => void): Promise<void
       if (o.freeText && so?.freeText) merge(o.freeText.label as Record<string, string>, so.freeText.label as Record<string, string>);
     }
     if (revised) {
+      const from = latest.seedRevision ?? 1;
+      const textChanged = Object.entries(REVISED_TEXTS).some(([r, codes]) => Number(r) > from && codes.includes(q.code));
+      if (textChanged) q.text = structuredClone(src.text);
       const target = q as unknown as Record<string, unknown>;
       for (const field of REVISED_FIELDS) if (src[field] !== undefined) target[field] = structuredClone(src[field]);
       const codes = new Set(q.options.map((o) => o.code));

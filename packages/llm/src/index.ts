@@ -21,6 +21,8 @@ export interface QuestionPayload {
   answerHint?: string | null;
   /** Approved explanation: the only information the AI may give (decision 91). */
   explanation?: string | null;
+  /** Approved alternative wording (decision 108): how the question is asked again in a follow-up. */
+  rephrasing?: string | null;
   options: { code: string; label: string }[];
   language: Language;
 }
@@ -89,8 +91,8 @@ import { MockLlmProvider } from './mock';
 export { GeminiError, GeminiLlmProvider, type GeminiOptions } from './gemini';
 export { MockLlmProvider, matchOptions, normalize } from './mock';
 export { RecordingLlmProvider, type RecordedCall } from './recording';
-export { defaultClarification, questionWithHint } from './clarification';
-export { PROMPT_VERSION } from './prompts/m1-v2';
+export { defaultClarification, firstAsk, questionWithHint } from './clarification';
+export { PROMPT_VERSION } from './prompts/m1-v3';
 export { REPORT_PROMPT_VERSION } from './prompts/report-v1';
 
 /** Parses and validates a raw model output; `null` if it does not match the schema. */

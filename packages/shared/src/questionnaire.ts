@@ -43,6 +43,13 @@ export interface Question {
    */
   explanation?: LocalizedText | null;
   /**
+   * Approved alternative wording of the question (F+f, decision 108). The AI uses it when it asks the question
+   * again in a follow-up, so the participant hears it in other words without changing its meaning; it is also
+   * context for the classifier. Open questions, which have no follow-ups, are asked with it. Never replaces the
+   * official text in the results or the report.
+   */
+  rephrasing?: LocalizedText | null;
+  /**
    * How the results are calculated (section 5.6, cambios 4). `excludeFromBase`: options counted apart and left
    * out of the percentage base (P8: «No sabe / No contesta»).
    */

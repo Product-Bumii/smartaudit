@@ -231,3 +231,10 @@ conversada (decisiones 90–93).
 | Ficha de una auditoría en curso | «Reenviar invitaciones» con su confirmación e historial de reenvíos |
 | Inicio de sesión | Ya no aparece el enlace de acceso en pantalla en staging (llega por correo) |
 
+## 12 · Reformulaciones aprobadas de las preguntas (10/12/2026)
+
+| Pantalla | Qué mostrar |
+|---|---|
+| Entrevista (participante) | Una repregunta que vuelve a preguntar con la reformulación aprobada (p. ej. P3.1 «¿Sabe quién es la persona responsable de la gestión del modelo efr (mánager efr) en su entidad?»); P10 planteada con su texto nuevo; P1 con el texto oficial revisado |
+| Configuración → Cuestionarios | Cada pregunta muestra su «Reformulación aprobada» |
+

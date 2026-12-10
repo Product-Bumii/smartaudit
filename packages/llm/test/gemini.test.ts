@@ -38,7 +38,7 @@ describe('Gemini adapter', () => {
     const llm = new GeminiLlmProvider({ apiKey: FAKE_KEY, model: 'gemini-2.5-flash', fetchImpl: f.impl });
     const r = await llm.classifyAnswer(p5, 'Sí, siempre me apoya');
     expect(parseClassification(r)).toEqual({ optionCodes: ['SIEMPRE'], confidence: 0.93, status: 'classified', supportingQuote: 'siempre' });
-    expect(r).toMatchObject({ model: 'gemini-2.5-flash', promptVersion: 'm1-v2' });
+    expect(r).toMatchObject({ model: 'gemini-2.5-flash', promptVersion: 'm1-v3' });
     const call = f.calls[0];
     expect(call.url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent');
     expect(call.headers['x-goog-api-key']).toBe(FAKE_KEY);
@@ -68,6 +68,19 @@ describe('Gemini adapter', () => {
     await llm.classifyAnswer({ ...p5, type: 'multi' }, 'x').catch(() => undefined);
     expect(f.calls[2].body.contents[0].parts[0].text).toContain('multiple choice');
     expect(f.calls[2].body.contents[0].parts[0].text).toContain('PROPOSED INTERPRETATION waiting for confirmation (codes, may be empty): (none)');
+    expect(f.calls[2].body.contents[0].parts[0].text).toContain('SAME QUESTION IN OTHER WORDS (approved wording, may be "(none)"): (none)');
+  });
+
+  it('the classifier and the follow-up receive the approved rephrasing (decision 108)', async () => {
+    const f = fakeFetch(textReply('{"optionCodes":["SIEMPRE"],"confidence":0.9,"status":"classified","supportingQuote":"x"}'));
+    const llm = new GeminiLlmProvider({ apiKey: FAKE_KEY, model: 'm', fetchImpl: f.impl });
+    const q = { ...p5, rephrasing: '¿Le apoya su responsable directo/a cuando quiere conciliar?' };
+    await llm.classifyAnswer(q, 'Sí');
+    expect(f.calls[0].body.contents[0].parts[0].text).toContain(`SAME QUESTION IN OTHER WORDS (approved wording, may be "(none)"): ${q.rephrasing}`);
+    await llm.phraseClarification(q, { reason: 'ambiguous', answer: 'depende', thread: [] });
+    const followUp = f.calls[1].body.contents[0].parts[0].text;
+    expect(followUp).toContain(`ALTERNATIVE WORDING (approved by the Fundación Másfamilia; may be "(none)"): <<<${q.rephrasing}>>>`);
+    expect(followUp).toContain('when it asks the question again, use the ALTERNATIVE WORDING if there is one (translated to Spanish');
   });
 
   it('conversation: the classifier and the follow-up see this question\'s thread, the explanation and the proposal', async () => {

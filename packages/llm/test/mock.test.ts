@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createLlmProvider, matchOptions, MockLlmProvider, parseClassification, questionWithHint, RecordingLlmProvider, type QuestionPayload } from '../src';
+import { firstAsk, createLlmProvider, matchOptions, MockLlmProvider, parseClassification, questionWithHint, RecordingLlmProvider, type QuestionPayload } from '../src';
 import type { SummarizeInput } from '../src';
 
 const p5: QuestionPayload = {
@@ -74,6 +74,25 @@ describe('mock provider', () => {
       expect((await llm.phraseClarification({ ...p5, language, explanation: 'E.' }, r('question'))).text).toMatch(/^E\./);
     }
     expect(questionWithHint({ ...p5, options: [] })).toBe(p5.text);
+  });
+
+  it('asks again with the approved rephrasing (decision 108); open questions start with it', async () => {
+    const r = (reason: 'question' | 'confirm' | 'ambiguous' | 'off_topic') => ({ reason, answer: 'x', thread: [], proposedCodes: ['SIEMPRE'] });
+    const hint = '¿Diría que siempre, algunas veces o nunca?';
+    const q = { ...p5, answerHint: hint, rephrasing: '¿Le apoya su responsable directo/a cuando quiere conciliar?' };
+    expect((await llm.phraseClarification(q, r('ambiguous'))).text).toBe(`Gracias por su respuesta. Para registrarla bien, ¿podría concretar un poco más? ${q.rephrasing} ${hint}`);
+    expect((await llm.phraseClarification(q, r('off_topic'))).text).toContain(q.rephrasing);
+    expect((await llm.phraseClarification(q, r('question'))).text).toBe(`Entiendo su duda. Se lo pregunto de otra forma: ${q.rephrasing} ${hint}`);
+    expect((await llm.phraseClarification({ ...q, explanation: 'E.' }, r('question'))).text).toBe(`E.\n\nSabiendo esto: ${q.rephrasing} ${hint}`);
+    expect((await llm.phraseClarification(q, r('confirm'))).text).not.toContain(q.rephrasing);
+    for (const language of ['en', 'ca', 'pt', 'fr'] as const) {
+      expect((await llm.phraseClarification({ ...q, language }, r('question'))).text).toContain(q.rephrasing);
+    }
+    // First message: the official text for closed questions, the rephrasing for open ones (no follow-ups).
+    expect(firstAsk(q)).toBe(`${p5.text} ${hint}`);
+    const p10 = { questionCode: 'P10', type: 'free_text' as const, text: '¿Quiere añadir algún comentario?', options: [], language: 'es' as const };
+    expect(firstAsk(p10)).toBe(p10.text);
+    expect(firstAsk({ ...p10, rephrasing: '¿Desea añadir algún comentario sobre la conciliación?' })).toBe('¿Desea añadir algún comentario sobre la conciliación?');
   });
 
   it('report: deterministic synthesis from the tables and anonymization by rules, with estimated tokens', async () => {

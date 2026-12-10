@@ -306,7 +306,7 @@ export function safePhrasing(official: string, phrased: string | null | undefine
 
 /**
  * Guard for the AI follow-up: complete, at most 800 characters, no links or emails, no figures that are not in
- * the approved texts (`sources`: question, answer hint, explanation, help), and it names either all the options
+ * the approved texts (`sources`: question, rephrasing, answer hint, explanation, help), and it names either all the options
  * (or at least those the approved `answerHint` names) or none: naming only some would suggest an answer. The only
  * exception is a confirmation, which may name the interpretation being proposed (`proposedLabels`). Otherwise the
  * neutral default is used.

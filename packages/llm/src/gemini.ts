@@ -8,7 +8,7 @@
 import type { Language } from '@smartaudit/shared';
 import type { Classification, ClassifyContext, ConversationTurn, FollowUpRequest, LlmCallMeta, LlmProvider, LlmUsage, QuestionPayload, SummarizeInput } from './index';
 import { questionWithHint } from './clarification';
-import { CLASSIFY_ANSWER, FOLLOW_UP, FOLLOW_UP_TASKS, PHRASE_QUESTION, PROMPT_VERSION } from './prompts/m1-v2';
+import { CLASSIFY_ANSWER, FOLLOW_UP, FOLLOW_UP_TASKS, PHRASE_QUESTION, PROMPT_VERSION } from './prompts/m1-v3';
 import { ANONYMIZE_COMMENT, REPORT_PROMPT_VERSION, SUMMARIZE } from './prompts/report-v1';
 
 export interface GeminiOptions {
@@ -120,6 +120,7 @@ export class GeminiLlmProvider implements LlmProvider {
   async classifyAnswer(q: QuestionPayload, answer: string, context?: ClassifyContext): Promise<Classification & LlmCallMeta> {
     const prompt = fill(CLASSIFY_ANSWER, {
       question: q.text,
+      rephrasing: q.rephrasing?.trim() || '(none)',
       type: q.type === 'multi' ? 'multiple choice (one or more codes)' : 'single choice (exactly one code)',
       options: q.options.map((o) => `${o.code}: ${o.label}`).join('; '),
       proposed: (context?.proposedCodes ?? []).join(', ') || '(none)',
@@ -148,6 +149,7 @@ export class GeminiLlmProvider implements LlmProvider {
       language: LANGUAGE_NAMES[q.language],
       task: fill(FOLLOW_UP_TASKS[request.reason], { proposed }),
       question: q.text,
+      rephrasing: q.rephrasing?.trim() || '(none)',
       options: q.options.map((o) => o.label).join('; '),
       hint: questionWithHint(q).slice(q.text.length).trim() || '(none)',
       explanation: q.explanation?.trim() || q.help?.trim() || '(none)',

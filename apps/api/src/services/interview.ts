@@ -32,7 +32,7 @@ import {
   type Question,
   type TextClassification,
 } from '@smartaudit/shared';
-import { defaultClarification, parseClassification, PROMPT_VERSION, questionWithHint, type ConversationTurn, type QuestionPayload } from '@smartaudit/llm';
+import { defaultClarification, firstAsk, parseClassification, PROMPT_VERSION, type ConversationTurn, type QuestionPayload } from '@smartaudit/llm';
 import type { HydratedDocument } from 'mongoose';
 import type { AppContext } from '../context';
 import { conflict, unprocessable } from '../lib/errors';
@@ -88,6 +88,7 @@ export const questionPayload = (q: Question, language: Language): QuestionPayloa
   help: q.help ? localized(q.help, language) : null,
   answerHint: q.answerHint ? localized(q.answerHint, language) : null,
   explanation: q.explanation ? localized(q.explanation, language) : null,
+  rephrasing: q.rephrasing ? localized(q.rephrasing, language) : null,
   options: q.options.map((o) => ({ code: o.code, label: localized(o.label, language) })),
   language,
 });
@@ -122,8 +123,8 @@ async function askNext(ctx: AppContext, i: InterviewDoc, c: CampaignDoc): Promis
   const official = localized(next.text, language);
   let text = official;
   if (questionsOf(c).some((q) => answerModeOf(q) === 'text')) {
-    // Conversational questionnaire: the approved wording, no AI phrasing, also for open questions (decision 92).
-    text = answerModeOf(next) === 'text' ? questionWithHint(questionPayload(next, language)) : official;
+    // Conversational questionnaire: the approved wording, no AI phrasing, also for open questions (decisions 92, 108).
+    text = answerModeOf(next) === 'text' ? firstAsk(questionPayload(next, language)) : official;
   } else {
     try {
       const payload = questionPayload(next, language);
@@ -290,7 +291,7 @@ export async function answerInterview(
       const phrased = (await metered(ctx, c._id, 'follow_up', () => ctx.llm.phraseClarification(payload, { reason, answer, thread, proposedCodes }))).text;
       text = safeClarification(fallback, phrased, payload.options.map((o) => o.label), {
         proposedLabels: proposedCodes.map((c) => payload.options.find((o) => o.code === c)?.label ?? c),
-        sources: [payload.text, payload.answerHint ?? '', payload.explanation ?? '', payload.help ?? ''],
+        sources: [payload.text, payload.rephrasing ?? '', payload.answerHint ?? '', payload.explanation ?? '', payload.help ?? ''],
         answerHint: payload.answerHint,
       });
       if (text === fallback && phrased?.trim()) ctx.logger.info({ question: current.code, reason }, 'follow-up replaced by the default (guard)');

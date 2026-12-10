@@ -804,7 +804,13 @@ La semilla (`seed/seed-lib.ts`, idempotente) carga:
 
 ```bash
 npm run seed               # contra MONGO_URL (requiere las claves de cifrado del entorno)
+npm run seed -- --questionnaire-only   # solo publica la nueva versión del cuestionario si la semilla trae cambios
 ```
+
+En un servidor ya sembrado, después de desplegar un cambio del cuestionario de la semilla (por ejemplo, la revisión 4
+con las reformulaciones aprobadas, decisión 108): `node seed.cjs --questionnaire-only` en la carpeta `api` de la
+versión desplegada, con las variables de `.env` cargadas. No toca usuarios, entidades ni organizaciones; las
+auditorías ya abiertas conservan su cuestionario congelado.
 
 Más información en [docs/datos-sinteticos.md](docs/datos-sinteticos.md).
 

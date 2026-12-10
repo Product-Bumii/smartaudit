@@ -23,6 +23,7 @@ interface QuestionView {
   answerMode?: 'buttons' | 'text';
   answerHint?: Partial<Record<Language, string>> | null;
   explanation?: Partial<Record<Language, string>> | null;
+  rephrasing?: Partial<Record<Language, string>> | null;
   maxClarifications?: number;
   options: { code: string; label: Partial<Record<Language, string>> }[];
   activation: unknown;
@@ -114,6 +115,9 @@ interface QuestionnaireItem {
                     @if (question.answerHint?.[viewLang]) { <div class="small" data-testid="q-hint">{{ question.answerHint?.[viewLang] }}</div> }
                     @if (question.explanation?.[viewLang]) {
                       <div class="muted small" data-testid="q-explanation"><strong>{{ 'questionnaires.explanation' | translate }}:</strong> {{ question.explanation?.[viewLang] }}</div>
+                    }
+                    @if (question.rephrasing?.[viewLang]) {
+                      <div class="muted small" data-testid="q-rephrasing"><strong>{{ 'questionnaires.rephrasing' | translate }}:</strong> {{ question.rephrasing?.[viewLang] }}</div>
                     }
                     @if (question.answerMode === 'text') {
                       <div class="chip neutral">{{ 'questionnaires.conversation' | translate: { n: question.maxClarifications ?? 0 } }}</div>

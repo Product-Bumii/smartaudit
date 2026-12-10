@@ -7,7 +7,7 @@
 import { anonymizeByRules, type Language } from '@smartaudit/shared';
 import type { Classification, ClassifyContext, FollowUpRequest, LlmCallMeta, LlmProvider, LlmUsage, QuestionPayload, SummarizeInput } from './index';
 import { defaultClarification } from './clarification';
-import { PROMPT_VERSION } from './prompts/m1-v2';
+import { PROMPT_VERSION } from './prompts/m1-v3';
 import { REPORT_PROMPT_VERSION } from './prompts/report-v1';
 
 const META: LlmCallMeta = { model: 'mock-1', promptVersion: PROMPT_VERSION };

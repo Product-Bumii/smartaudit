@@ -106,6 +106,7 @@ export const questionSchema = z.object({
   answerMode: z.enum(ANSWER_MODES).optional(),
   answerHint: localizedTextSchema.nullable().optional(),
   explanation: localizedTextSchema.nullable().optional(),
+  rephrasing: localizedTextSchema.nullable().optional(),
   results: z.object({ excludeFromBase: z.array(z.string().regex(/^[A-Z0-9_]{1,40}$/)).max(20).optional() }).nullable().optional(),
   options: z.array(
     z.object({

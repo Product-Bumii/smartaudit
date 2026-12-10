@@ -202,11 +202,11 @@ Campos que diligencia el auditor:
 
 Fuente: hoja «Cuestionario Oficial M1» del Excel *SmartAudit_efr_M1_Plan_y_Preguntas (F+f) (2) 4 nov.xlsx*. Se carga como semilla en español; las versiones en inglés, portugués, francés (y catalán, oculto) se crean como borrador **pendiente de aprobación por la Fundación** y solo se ofrecen a participantes cuando están aprobadas.
 
-Cada pregunta tiene: `code`, `block`, `order`, `text` por idioma, `type` (`single`, `multi`, `yes_no`, `free_text`), `options[]` con `code` interno estable y etiqueta por idioma, `activation` (expresión declarativa evaluada en código, nunca por la IA), `mandatory`, `allowAbstain` (por defecto sí), `maxClarifications` (por defecto 1), `reportMapping`.
+Cada pregunta tiene: `code`, `block`, `order`, `text` por idioma, `type` (`single`, `multi`, `yes_no`, `free_text`), `options[]` con `code` interno estable y etiqueta por idioma, `activation` (expresión declarativa evaluada en código, nunca por la IA), `mandatory`, `allowAbstain` (por defecto sí), `maxClarifications` (por defecto 1), `reportMapping`. En el cuestionario conversado, además: `answerHint`, `explanation` y `rephrasing` (reformulación aprobada por F+f, decisión 108).
 
 | Código | Pregunta | Activación | Opciones (código interno) |
 |---|---|---|---|
-| P1 | ¿Conoce o ha oído hablar de la existencia del Modelo efr (Empresa Familiarmente Responsable) en la organización? | Siempre | `SI`, `NO`, `NS_NC` |
+| P1 | ¿Conoce o ha oído hablar de la existencia del Modelo efr de gestión de la conciliación en la organización? *(texto revisado por F+f, decisión 108)* | Siempre | `SI`, `NO`, `NS_NC` |
 | P2 | ¿A través de qué medio de comunicación se enteró o recibe información sobre el Modelo efr? | Siempre | **Múltiple:** `INTRANET`, `MAIL`, `REUNIONES`, `BOCA_A_BOCA`, `OTROS` (+ texto «¿cuál?») |
 | P3.1 | ¿Conoce quién es el Mánager efr de su entidad? | Siempre | `SI`, `NO`, `NS` |
 | P3.2 | ¿Conoce o sabe que existe un canal de comunicación directo con la Fundación Másfamilia? | Siempre | `SI`, `NO`, `NS` |
@@ -297,10 +297,12 @@ Máquina de estados en servidor (código en `packages/shared`), nunca decidida p
 2. Muestra el **texto oficial** con una **frase aprobada que propone todas las respuestas posibles** (`answerHint`, p. ej. «¿Diría que siempre, algunas veces o nunca?»). La IA no la reformula. Solo hay un botón: «Prefiero no responder» (`answerMode: 'text'`; en los cuestionarios antiguos, `buttons`, la IA reformula y las opciones son botones con confianza 1).
 3. La persona responde **siempre por escrito**. La IA devuelve una salida estructurada validada con Zod: `{ optionCodes[], confidence (0-1), status: classified | ambiguous | abstained | off_topic | question, supportingQuote }`, viendo la conversación de esa pregunta (sin identificadores).
 4. Si queda alguna de las **2 interacciones** (`maxClarifications`), el código decide el motivo y la IA redacta la respuesta, reaccionando a lo que dijo la persona:
-   - `question`, la persona pregunta qué significa algo: explica **solo con la explicación aprobada** de la pregunta (`explanation`) y vuelve a preguntar;
+   - `question`, la persona pregunta qué significa algo: explica **solo con la explicación aprobada** de la pregunta (`explanation`) y la reformulación aprobada, y vuelve a preguntar;
    - `confirm`, la confianza está entre 0,5 y el umbral (0,8 por defecto, en `settings`): propone su interpretación y la persona confirma o corrige;
    - `ambiguous`: recoge lo dicho y pide concretar;
    - `off_topic`: reconduce a la pregunta.
+
+   Al volver a preguntar usa la **reformulación aprobada** por F+f (`rephrasing`, decisión 108) si la pregunta la tiene; las preguntas abiertas (sin repreguntas) se plantean directamente con ella.
 5. Sin interacciones restantes, lo que no queda clasificado con confianza suficiente se guarda como `pending_review`.
 6. Toda repregunta pasa por una guarda determinista: nombra todas las opciones o ninguna (salvo la interpretación propuesta), no trae cifras ni enlaces que no estén en los textos aprobados y está completa; si no, se usa el texto por defecto aprobado.
 

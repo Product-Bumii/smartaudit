@@ -167,6 +167,7 @@
     "confirmApprove": "Vols aprovar la traducció al {{lang}}?",
     "approved": "Idioma aprovat",
     "explanation": "Explicació per a la IA",
+    "rephrasing": "Reformulació aprovada (la IA la fa servir en tornar a preguntar)",
     "conversation": "Conversa · fins a {{n}} repreguntes"
   },
   "settings": {
