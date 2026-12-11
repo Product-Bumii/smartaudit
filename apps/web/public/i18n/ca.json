@@ -230,7 +230,8 @@
     "extension": "Ampliació",
     "extensionText": "del {{from}} al {{to}}",
     "wellbeing": "Component de Benestar",
-    "scheduledHint": "Auditoria programada: s’obrirà sola el {{opens}} i sortiran les invitacions. Fins aleshores la pots editar i substituir la mostra."
+    "scheduledHint": "Auditoria programada: s’obrirà sola el {{opens}} i sortiran les invitacions. Fins aleshores la pots editar i substituir la mostra.",
+    "maximumHintShort": "En arribar-hi, l'auditoria es tanca sola."
   },
   "auditTypes": {
     "inicial": "Inicial",
@@ -272,10 +273,10 @@
     "noOrganizations": "No tens organitzacions assignades. El teu coordinador/a d'auditories te n'ha d'assignar una abans de crear l'auditoria.",
     "interviewStartDateHint": "La finestra s'obre aquell dia i dura 10 dies feiners",
     "maxCompleted": "Màxim d'entrevistes completades",
-    "maxCompletedHint": "Buit = el mínim. En arribar-hi, l'auditoria es tanca automàticament.",
+    "maxCompletedHint": "En arribar a aquesta xifra d'entrevistes completades, l'auditoria es tanca sola. Buit = el mínim.",
     "wellbeing": "Inclou el component de Benestar (preguntes P11 a P15)",
     "maxRange": "Permès: entre {{minimum}} i {{ceiling}}",
-    "maxUpTo": "(màxim {{ceiling}})"
+    "maxUpTo": "Pots pujar-lo fins a {{ceiling}}."
   },
   "questionStates": {
     "active": "Es preguntarà",
@@ -287,36 +288,48 @@
     "intro": "Descarrega la plantilla, emplena-la sense noms ni dades identificatives i puja-la. Si hi ha errors no es carrega res.",
     "templateXlsx": "Plantilla Excel",
     "templateCsv": "Plantilla CSV",
-    "upload": "Puja la mostra (Excel o CSV)",
-    "uploadReplace": "Substitueix la mostra (Excel o CSV)",
-    "uploadAppend": "Afegeix persones a la mostra (Excel o CSV)",
-    "errorsTitle": "El fitxer té {{n}} errors. Corregeix-los i torna'l a pujar.",
     "row": "Fila",
     "column": "Columna",
     "problem": "Problema",
-    "total": "Persones",
     "withEmail": "Amb correu",
     "noEmail": "Sense correu (codi)",
     "smallGroups": "Grups amb menys de 3 persones (risc de reidentificació):",
-    "downloadCodes": "Descarrega els codis d'accés",
-    "codesHelp": "Per lliurar en paper a les persones sense correu. La fila correspon al teu fitxer.",
-    "loaded": "Mostra carregada",
-    "chooseFile": "Tria un fitxer",
-    "fileHint": "Excel (.xlsx) o CSV, màxim 5 MB"
+    "errorsSummary": "{{errors}} en {{rows}}. No s'ha carregat res: corregeix el fitxer i torna'l a pujar.",
+    "errorsN": "{{n}} errors",
+    "errorsOne": "1 error",
+    "rowsN": "{{n}} files",
+    "rowsOne": "1 fila",
+    "value": "Valor trobat",
+    "fix": "Com corregir-ho",
+    "actionUpload": "Pujar la mostra",
+    "actionReplace": "Substituir la mostra",
+    "actionAppend": "Afegir persones",
+    "fileHintShort": "Excel (.xlsx) o CSV, màx. 5 MB · Plantilla:",
+    "appendHint": "Pots pujar el fitxer complet amb les persones noves: les que ja hi són (pel correu) s'ignoren. Les persones sense correu, en un fitxer a part només amb les noves.",
+    "codesN": "Codis d'accés ({{n}})",
+    "codesHelpShort": "Codis per lliurar en paper a qui no té correu.",
+    "distribution": "Distribució de la mostra",
+    "loadedN": "Mostra carregada: {{n}} persones.",
+    "addedN": "{{n}} persones noves afegides",
+    "addedOne": "1 persona nova afegida",
+    "alreadyN": "{{n}} ja eren a la mostra",
+    "alreadyOne": "1 ja era a la mostra",
+    "addedWait": "Rebran la invitació quan premis «Desa» a «Enviaments als participants»."
   },
   "sampleErrors": {
     "EMPTY_FILE": "El fitxer no té files de dades.",
     "TOO_MANY_ROWS": "Massa files (màxim {{limit}}).",
-    "MISSING_COLUMN": "Falta aquesta columna obligatòria.",
+    "MISSING_COLUMN": "Falta una columna obligatòria.",
     "DUPLICATE_COLUMN": "Columna repetida.",
-    "UNKNOWN_COLUMN": "Columna desconeguda: elimina-la.",
-    "FORBIDDEN_COLUMN": "Columna amb dades prohibides (nom, document, salari, salut…): elimina-la.",
+    "UNKNOWN_COLUMN": "Columna desconeguda.",
+    "FORBIDDEN_COLUMN": "Columna amb dades prohibides (nom, document, salari, salut…).",
     "REQUIRED": "Camp obligatori buit.",
-    "INVALID_EMAIL": "Correu no vàlid (fes servir SIN_CORREO si la persona no en té).",
+    "INVALID_EMAIL": "Correu no vàlid.",
     "DUPLICATE_EMAIL": "Correu repetit (ja apareix a la fila {{firstRow}}).",
-    "EMAIL_ALREADY_IN_CAMPAIGN": "Aquest correu ja és a l'auditoria.",
-    "INVALID_VALUE": "Valor no permès. Valors vàlids: {{allowed}}.",
-    "TOO_LONG": "Text massa llarg (màxim {{limit}} caràcters)."
+    "INVALID_VALUE": "Valor no permès.",
+    "TOO_LONG": "Text massa llarg (màxim {{limit}} caràcters).",
+    "NO_EMAIL_IN_REUPLOAD": "Persona sense correu en un fitxer que repeteix persones ja carregades: no es pot saber si és nova.",
+    "NOTHING_NEW": "Totes les persones del fitxer ja eren a la mostra."
   },
   "sampleAlerts": {
     "SAMPLE_BELOW_MINIMUM": "La mostra ({{total}}) és inferior al mínim d'entrevistes completades ({{minimum}}). Es convidarà igualment totes les persones.",
@@ -378,7 +391,7 @@
     "UNSUPPORTED_FILE_TYPE": "Format no admès: fes servir Excel (.xlsx) o CSV.",
     "UNREADABLE_FILE": "No s'ha pogut llegir el fitxer.",
     "UPLOAD_LIMIT_FILE_SIZE": "El fitxer supera els 5 MB.",
-    "INVALID_ACCESS_CODE": "El codi no és vàlid. Revisa'l i torna-ho a provar.",
+    "INVALID_ACCESS_CODE": "El codi no és vàlid. Revisa'l o demana'n un de nou al teu auditor.",
     "TOO_MANY_ATTEMPTS": "Massa intents fallits. Espera 15 minuts abans de tornar-ho a provar.",
     "CAMPAIGN_NOT_FOUND": "Aquest enllaç no correspon a cap entrevista.",
     "ORG_HAS_OPEN_CAMPAIGNS": "L'organització té auditories obertes: no pot canviar d'entitat d'auditoria ni quedar-se sense auditor/a.",
@@ -409,7 +422,9 @@
     "NOT_REVIEWABLE": "Aquesta resposta no està pendent de revisió.",
     "REPORT_ALREADY_GENERATED": "L’informe ja s’ha generat: les decisions no es poden canviar.",
     "ACCESS_REVOKED": "L’accés d’aquesta persona està revocat.",
-    "MAXIMUM_ABOVE_LIMIT": "El màxim no pot superar {{ceiling}} entrevistes: el mínim ({{minimum}}) més un {{percent}} %."
+    "MAXIMUM_ABOVE_LIMIT": "El màxim no pot superar {{ceiling}} entrevistes: el mínim ({{minimum}}) més un {{percent}} %.",
+    "MAXIMUM_RANGE": "El màxim ha d'estar entre {{minimum}} (el mínim) i {{ceiling}} (el mínim + {{percent}} %).",
+    "MAXIMUM_RANGE_SCOPE": "El màxim ha d'estar entre {{minimum}} (el mínim) i {{ceiling}} (la població total)."
   },
   "brand": {
     "sideNote": "Per a organitzacions amb certificat efr vigent."
@@ -806,8 +821,7 @@
     "restore": "restaurar el text original",
     "unsaved": "Hi ha canvis sense desar.",
     "confirmDiscard": "Hi ha canvis sense desar. Els descartem?",
-    "confirmRestore": "Tornar al text original de la plataforma? El text editat queda a l'historial.",
-    "restored": "Text original restaurat",
+    "restored": "Text original restaurat i desat",
     "testTo": "Enviar aquest esborrany com a prova a",
     "testSend": "enviar prova",
     "testHint": "S'envia el text de l'editor, encara que no estigui desat, amb dades d'exemple i «[Prueba]» a l'assumpte.",
@@ -816,7 +830,8 @@
     "restoredOriginal": "es va restaurar el text original",
     "loadVersion": "carregar a l'editor",
     "preview": "Previsualització",
-    "previewHint": "Amb dades d'exemple; el botó porta a la pàgina d'accés."
+    "previewHint": "Amb dades d'exemple; el botó porta a la pàgina d'accés.",
+    "restoreLoaded": "Text original carregat a l'editor. Prem «Desa» per tornar-lo a fer servir o «Descartar canvis» per deixar-lo com estava."
   },
   "sending": {
     "title": "Enviaments als participants",
@@ -852,5 +867,25 @@
     "resendConfirm": "Es reenviarà la invitació a {{n}} persones en el proper minut. Ho confirmes?",
     "resendOk": "Reenviament programat.",
     "resendItem": "Reenviament {{n}} per {{by}}: {{sent}} de {{total}} enviats"
+  },
+  "sampleFixes": {
+    "EMPTY_FILE": "Omple almenys una fila sota els encapçalaments de la plantilla.",
+    "TOO_MANY_ROWS": "Redueix el nombre de files del fitxer.",
+    "MISSING_COLUMN": "Afegeix la columna amb aquest nom exacte (com a la plantilla).",
+    "DUPLICATE_COLUMN": "Deixa una sola columna amb aquest nom.",
+    "UNKNOWN_COLUMN": "Elimina-la o canvia-li el nom com a la plantilla.",
+    "FORBIDDEN_COLUMN": "Elimina la columna: la plataforma no admet aquestes dades.",
+    "REQUIRED": "Omple la cel·la.",
+    "INVALID_EMAIL": "Corregeix el correu o escriu SIN_CORREO si la persona no en té.",
+    "DUPLICATE_EMAIL": "Deixa la persona una sola vegada.",
+    "NO_EMAIL_IN_REUPLOAD": "Per afegir persones sense correu, puja un fitxer només amb les persones noves.",
+    "NOTHING_NEW": "Afegeix al fitxer les persones noves.",
+    "INVALID_VALUE": "Fes servir un d'aquests valors: {{allowed}}.",
+    "TOO_LONG": "Escurça el text."
+  },
+  "noAccess": {
+    "title": "No tens accés a aquesta auditoria",
+    "text": "L'auditoria no existeix o no t'està assignada. Si creus que l'hauries de veure, demana al teu coordinador que t'assigni l'organització.",
+    "back": "Anar a les meves auditories"
   }
 }

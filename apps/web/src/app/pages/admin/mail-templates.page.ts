@@ -132,11 +132,13 @@ interface TestResult {
             @if (dirty()) {
               <button mat-button type="button" (click)="discard()" data-testid="mt-discard">{{ 'mailTemplates.discard' | translate }}</button>
             }
-            @if (current()?.customized) {
+            @if (current()?.customized && !draftIsOriginal()) {
               <button mat-button type="button" (click)="restore()" [disabled]="busy()" data-testid="mt-restore">{{ 'mailTemplates.restore' | translate }}</button>
             }
           </div>
-          @if (dirty()) { <p class="note">{{ 'mailTemplates.unsaved' | translate }}</p> }
+          @if (dirty()) {
+            <p class="note" data-testid="mt-unsaved">{{ (draftIsOriginal() ? 'mailTemplates.restoreLoaded' : 'mailTemplates.unsaved') | translate }}</p>
+          }
 
           <div class="test">
             <mat-form-field appearance="outline">
@@ -255,6 +257,12 @@ export class MailTemplatesPage implements OnInit, OnDestroy {
     const c = this.current();
     return !!d && !!c && JSON.stringify(clean(d)) !== JSON.stringify(clean(c.template));
   });
+  /** The editor holds the platform's original text (after «restaurar», or edited back by hand). */
+  readonly draftIsOriginal = computed(() => {
+    const d = this.draft();
+    const c = this.current();
+    return !!d && !!c && JSON.stringify(clean(d)) === JSON.stringify(clean(c.original));
+  });
   readonly previewHtml = computed<SafeHtml>(() => this.sanitizer.bypassSecurityTrustHtml(this.preview()?.html ?? ''));
 
   private focused: { el: HTMLInputElement | HTMLTextAreaElement; paragraph: number | null } | null = null;
@@ -355,13 +363,18 @@ export class MailTemplatesPage implements OnInit, OnDestroy {
     return this.i18n.t('mailTemplates.issues.' + it.code, { ...it, field, variable: it.variable ? `{{${it.variable}}}` : '' });
   }
 
+  /** Saving the original text goes back to it (no edited copy is kept in use); anything else saves a new version. */
   async save(): Promise<void> {
-    await this.mutate(() => this.api.put<{ item: MailTemplateDto }>(this.url(), { template: this.draft() }), 'common.saved');
+    if (this.current()?.customized && this.draftIsOriginal()) {
+      await this.mutate(() => this.api.delete<{ item: MailTemplateDto }>(this.url()), 'mailTemplates.restored');
+    } else {
+      await this.mutate(() => this.api.put<{ item: MailTemplateDto }>(this.url(), { template: this.draft() }), 'common.saved');
+    }
   }
 
-  async restore(): Promise<void> {
-    if (!confirm(this.i18n.t('mailTemplates.confirmRestore'))) return;
-    await this.mutate(() => this.api.delete<{ item: MailTemplateDto }>(this.url()), 'mailTemplates.restored');
+  /** Only loads the original text in the editor, with its preview; nothing is saved until «Guardar» (QA 9.3). */
+  restore(): void {
+    this.load(this.current()!.original);
   }
 
   async sendTest(): Promise<void> {

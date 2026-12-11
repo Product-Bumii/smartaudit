@@ -230,7 +230,8 @@
     "extension": "Prolongamento",
     "extensionText": "de {{from}} para {{to}}",
     "wellbeing": "Componente de Bem-estar",
-    "scheduledHint": "Auditoria programada: abrirá automaticamente em {{opens}} e os convites serão enviados. Até lá pode editá-la e substituir a amostra."
+    "scheduledHint": "Auditoria programada: abrirá automaticamente em {{opens}} e os convites serão enviados. Até lá pode editá-la e substituir a amostra.",
+    "maximumHintShort": "Ao atingi-lo, a auditoria fecha-se sozinha."
   },
   "auditTypes": {
     "inicial": "Inicial",
@@ -272,10 +273,10 @@
     "noOrganizations": "Não tem organizações atribuídas. O seu coordenador/a de auditorias deve atribuir-lhe uma antes de criar a auditoria.",
     "interviewStartDateHint": "O período abre nesse dia e dura 10 dias úteis",
     "maxCompleted": "Máximo de entrevistas concluídas",
-    "maxCompletedHint": "Vazio = o mínimo. Ao atingi-lo, a auditoria encerra automaticamente.",
+    "maxCompletedHint": "Ao atingir este número de entrevistas concluídas, a auditoria fecha-se sozinha. Vazio = o mínimo.",
     "wellbeing": "Inclui a componente de Bem-estar (perguntas P11 a P15)",
     "maxRange": "Permitido: entre {{minimum}} e {{ceiling}}",
-    "maxUpTo": "(máximo {{ceiling}})"
+    "maxUpTo": "Pode aumentá-lo até {{ceiling}}."
   },
   "questionStates": {
     "active": "Será perguntada",
@@ -287,36 +288,48 @@
     "intro": "Descarregue o modelo, preencha-o sem nomes nem dados identificativos e carregue-o. Se houver erros, nada é carregado.",
     "templateXlsx": "Modelo Excel",
     "templateCsv": "Modelo CSV",
-    "upload": "Carregar amostra (Excel ou CSV)",
-    "uploadReplace": "Substituir a amostra (Excel ou CSV)",
-    "uploadAppend": "Adicionar pessoas à amostra (Excel ou CSV)",
-    "errorsTitle": "O ficheiro tem {{n}} erros. Corrija-os e volte a carregá-lo.",
     "row": "Linha",
     "column": "Coluna",
     "problem": "Problema",
-    "total": "Pessoas",
     "withEmail": "Com e-mail",
     "noEmail": "Sem e-mail (código)",
     "smallGroups": "Grupos com menos de 3 pessoas (risco de reidentificação):",
-    "downloadCodes": "Descarregar códigos de acesso",
-    "codesHelp": "Para entregar em papel às pessoas sem e-mail. A linha corresponde ao seu ficheiro.",
-    "loaded": "Amostra carregada",
-    "chooseFile": "Escolher ficheiro",
-    "fileHint": "Excel (.xlsx) ou CSV, máximo 5 MB"
+    "errorsSummary": "{{errors}} em {{rows}}. Nada foi carregado: corrija o ficheiro e carregue-o de novo.",
+    "errorsN": "{{n}} erros",
+    "errorsOne": "1 erro",
+    "rowsN": "{{n}} linhas",
+    "rowsOne": "1 linha",
+    "value": "Valor encontrado",
+    "fix": "Como corrigir",
+    "actionUpload": "Carregar amostra",
+    "actionReplace": "Substituir amostra",
+    "actionAppend": "Adicionar pessoas",
+    "fileHintShort": "Excel (.xlsx) ou CSV, máx. 5 MB · Modelo:",
+    "appendHint": "Pode carregar o ficheiro completo com as pessoas novas: as que já estão (pelo e-mail) são ignoradas. As pessoas sem e-mail, num ficheiro à parte só com as novas.",
+    "codesN": "Códigos de acesso ({{n}})",
+    "codesHelpShort": "Códigos para entregar em papel a quem não tem e-mail.",
+    "distribution": "Distribuição da amostra",
+    "loadedN": "Amostra carregada: {{n}} pessoas.",
+    "addedN": "{{n}} pessoas novas adicionadas",
+    "addedOne": "1 pessoa nova adicionada",
+    "alreadyN": "{{n}} já estavam na amostra",
+    "alreadyOne": "1 já estava na amostra",
+    "addedWait": "Receberão o convite quando carregar em «Guardar» em «Envios aos participantes»."
   },
   "sampleErrors": {
     "EMPTY_FILE": "O ficheiro não tem linhas de dados.",
     "TOO_MANY_ROWS": "Demasiadas linhas (máximo {{limit}}).",
-    "MISSING_COLUMN": "Falta esta coluna obrigatória.",
+    "MISSING_COLUMN": "Falta uma coluna obrigatória.",
     "DUPLICATE_COLUMN": "Coluna repetida.",
-    "UNKNOWN_COLUMN": "Coluna desconhecida: elimine-a.",
-    "FORBIDDEN_COLUMN": "Coluna com dados proibidos (nome, documento, salário, saúde…): elimine-a.",
+    "UNKNOWN_COLUMN": "Coluna desconhecida.",
+    "FORBIDDEN_COLUMN": "Coluna com dados proibidos (nome, documento, salário, saúde…).",
     "REQUIRED": "Campo obrigatório vazio.",
-    "INVALID_EMAIL": "E-mail inválido (use SIN_CORREO se a pessoa não tiver).",
+    "INVALID_EMAIL": "E-mail inválido.",
     "DUPLICATE_EMAIL": "E-mail repetido (já aparece na linha {{firstRow}}).",
-    "EMAIL_ALREADY_IN_CAMPAIGN": "Este e-mail já está na auditoria.",
-    "INVALID_VALUE": "Valor não permitido. Valores válidos: {{allowed}}.",
-    "TOO_LONG": "Texto demasiado longo (máximo {{limit}} caracteres)."
+    "INVALID_VALUE": "Valor não permitido.",
+    "TOO_LONG": "Texto demasiado longo (máximo {{limit}} caracteres).",
+    "NO_EMAIL_IN_REUPLOAD": "Pessoa sem e-mail num ficheiro que repete pessoas já carregadas: não é possível saber se é nova.",
+    "NOTHING_NEW": "Todas as pessoas do ficheiro já estavam na amostra."
   },
   "sampleAlerts": {
     "SAMPLE_BELOW_MINIMUM": "A amostra ({{total}}) é inferior ao mínimo de entrevistas concluídas ({{minimum}}). Todas as pessoas serão convidadas na mesma.",
@@ -378,7 +391,7 @@
     "UNSUPPORTED_FILE_TYPE": "Formato não suportado: use Excel (.xlsx) ou CSV.",
     "UNREADABLE_FILE": "Não foi possível ler o ficheiro.",
     "UPLOAD_LIMIT_FILE_SIZE": "O ficheiro excede 5 MB.",
-    "INVALID_ACCESS_CODE": "O código não é válido. Verifique-o e tente novamente.",
+    "INVALID_ACCESS_CODE": "O código não é válido. Verifique-o ou peça um novo ao seu auditor.",
     "TOO_MANY_ATTEMPTS": "Demasiadas tentativas falhadas. Aguarde 15 minutos antes de tentar novamente.",
     "CAMPAIGN_NOT_FOUND": "Esta ligação não corresponde a nenhuma entrevista.",
     "ORG_HAS_OPEN_CAMPAIGNS": "A organização tem auditorias abertas: não pode mudar de entidade de auditoria nem ficar sem auditor/a.",
@@ -409,7 +422,9 @@
     "NOT_REVIEWABLE": "Esta resposta não está pendente de revisão.",
     "REPORT_ALREADY_GENERATED": "O relatório já foi gerado: as decisões não podem ser alteradas.",
     "ACCESS_REVOKED": "O acesso desta pessoa foi revogado.",
-    "MAXIMUM_ABOVE_LIMIT": "O máximo não pode ultrapassar {{ceiling}} entrevistas: o mínimo ({{minimum}}) mais {{percent}} %."
+    "MAXIMUM_ABOVE_LIMIT": "O máximo não pode ultrapassar {{ceiling}} entrevistas: o mínimo ({{minimum}}) mais {{percent}} %.",
+    "MAXIMUM_RANGE": "O máximo deve estar entre {{minimum}} (o mínimo) e {{ceiling}} (o mínimo + {{percent}} %).",
+    "MAXIMUM_RANGE_SCOPE": "O máximo deve estar entre {{minimum}} (o mínimo) e {{ceiling}} (a população total)."
   },
   "brand": {
     "sideNote": "Para organizações com certificado efr em vigor."
@@ -806,8 +821,7 @@
     "restore": "repor o texto original",
     "unsaved": "Há alterações por guardar.",
     "confirmDiscard": "Há alterações por guardar. Descartá-las?",
-    "confirmRestore": "Voltar ao texto original da plataforma? O texto editado fica no histórico.",
-    "restored": "Texto original reposto",
+    "restored": "Texto original restaurado e guardado",
     "testTo": "Enviar este rascunho como teste para",
     "testSend": "enviar teste",
     "testHint": "É enviado o texto do editor, mesmo que não esteja guardado, com dados de exemplo e «[Prueba]» no assunto.",
@@ -816,7 +830,8 @@
     "restoredOriginal": "foi reposto o texto original",
     "loadVersion": "carregar no editor",
     "preview": "Pré-visualização",
-    "previewHint": "Com dados de exemplo; o botão leva à página de acesso."
+    "previewHint": "Com dados de exemplo; o botão leva à página de acesso.",
+    "restoreLoaded": "Texto original carregado no editor. Carregue em «Guardar» para o voltar a usar ou em «Descartar alterações» para o deixar como estava."
   },
   "sending": {
     "title": "Envios aos participantes",
@@ -852,5 +867,25 @@
     "resendConfirm": "O convite será reenviado a {{n}} pessoas no próximo minuto. Confirma?",
     "resendOk": "Reenvio programado.",
     "resendItem": "Reenvio {{n}} por {{by}}: {{sent}} de {{total}} enviados"
+  },
+  "sampleFixes": {
+    "EMPTY_FILE": "Preencha pelo menos uma linha abaixo dos cabeçalhos do modelo.",
+    "TOO_MANY_ROWS": "Reduza o número de linhas do ficheiro.",
+    "MISSING_COLUMN": "Adicione a coluna com este nome exato (como no modelo).",
+    "DUPLICATE_COLUMN": "Deixe uma só coluna com este nome.",
+    "UNKNOWN_COLUMN": "Elimine-a ou mude-lhe o nome como no modelo.",
+    "FORBIDDEN_COLUMN": "Elimine a coluna: a plataforma não aceita estes dados.",
+    "REQUIRED": "Preencha a célula.",
+    "INVALID_EMAIL": "Corrija o e-mail ou escreva SIN_CORREO se a pessoa não tiver.",
+    "DUPLICATE_EMAIL": "Deixe a pessoa só uma vez.",
+    "NO_EMAIL_IN_REUPLOAD": "Para adicionar pessoas sem e-mail, carregue um ficheiro só com as pessoas novas.",
+    "NOTHING_NEW": "Adicione ao ficheiro as pessoas novas.",
+    "INVALID_VALUE": "Use um destes valores: {{allowed}}.",
+    "TOO_LONG": "Encurte o texto."
+  },
+  "noAccess": {
+    "title": "Não tem acesso a esta auditoria",
+    "text": "A auditoria não existe ou não lhe está atribuída. Se acha que a deveria ver, peça ao seu coordenador que lhe atribua a organização.",
+    "back": "Ir para as minhas auditorias"
   }
 }

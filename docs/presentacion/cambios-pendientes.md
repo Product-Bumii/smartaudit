@@ -22,6 +22,10 @@ como hecho; no se borra ni se renumera nada.
 | 11 | 09/12/2026 | Envíos bajo confirmación del auditor y reenvío de invitaciones (decisión 107) | Hecho (10/12/2026): capturas e informe en [`docs/cambios-5/`](../cambios-5/README.md) |
 | 12 | 10/12/2026 | Reformulaciones aprobadas y texto oficial de P1 (decisión 108) | Hecho (10/12/2026): capturas e informe en [`docs/cambios-5/`](../cambios-5/README.md) |
 | 13 | 10/12/2026 | Envíos: singular («1 persona») y aviso propio cuando hay personas añadidas en curso | Hecho (10/12/2026): capturas e informe en [`docs/cambios-5/`](../cambios-5/README.md) |
+| 14 | 11/12/2026 | Ronda de QA: ficha de la auditoría reorganizada (cifras clave arriba, acciones junto a «Muestra», distribución en tablas compactas) y errores de la muestra con resumen, valor encontrado y cómo corregirlo | Pendiente: afecta a las capturas de la ficha y de la muestra |
+| 15 | 11/12/2026 | Ronda de QA: añadir personas subiendo el archivo completo (se ignoran las ya cargadas, decisión 109) | Pendiente |
+| 16 | 11/12/2026 | Ronda de QA: un solo selector de idioma en la página del participante (oculto si solo hay uno); código en papel inválido sin salir de la página | Pendiente: afecta a las capturas del participante |
+| 17 | 11/12/2026 | Ronda de QA: «Editar» y «Desactivar» en la lista de organizaciones; página «No tienes acceso a esta auditoría»; mensaje del máximo con el rango; «Restaurar el texto original» del correo sin guardar hasta «Guardar» | Pendiente |
 
 ---
 

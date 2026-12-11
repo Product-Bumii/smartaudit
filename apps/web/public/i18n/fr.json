@@ -230,7 +230,8 @@
     "extension": "Prolongation",
     "extensionText": "du {{from}} au {{to}}",
     "wellbeing": "Volet Bien-être",
-    "scheduledHint": "Audit programmé : il s'ouvrira automatiquement le {{opens}} et les invitations partiront. D'ici là, vous pouvez le modifier et remplacer l'échantillon."
+    "scheduledHint": "Audit programmé : il s'ouvrira automatiquement le {{opens}} et les invitations partiront. D'ici là, vous pouvez le modifier et remplacer l'échantillon.",
+    "maximumHintShort": "Une fois atteint, l'audit se clôture tout seul."
   },
   "auditTypes": {
     "inicial": "Initial",
@@ -272,10 +273,10 @@
     "noOrganizations": "Aucune organisation ne vous est attribuée. Votre coordinateur d'audits doit vous en attribuer une avant de créer l'audit.",
     "interviewStartDateHint": "La période s'ouvre ce jour-là et dure 10 jours ouvrés",
     "maxCompleted": "Maximum d'entretiens complétés",
-    "maxCompletedHint": "Vide = le minimum. Une fois atteint, l'audit se clôture automatiquement.",
+    "maxCompletedHint": "Une fois ce nombre d'entretiens terminés atteint, l'audit se clôture tout seul. Vide = le minimum.",
     "wellbeing": "Inclut le volet Bien-être (questions P11 à P15)",
     "maxRange": "Autorisé : entre {{minimum}} et {{ceiling}}",
-    "maxUpTo": "(au plus {{ceiling}})"
+    "maxUpTo": "Vous pouvez l'augmenter jusqu'à {{ceiling}}."
   },
   "questionStates": {
     "active": "Sera posée",
@@ -287,36 +288,48 @@
     "intro": "Téléchargez le modèle, remplissez-le sans noms ni données d'identification et importez-le. En cas d'erreur, rien n'est chargé.",
     "templateXlsx": "Modèle Excel",
     "templateCsv": "Modèle CSV",
-    "upload": "Importer l'échantillon (Excel ou CSV)",
-    "uploadReplace": "Remplacer l'échantillon (Excel ou CSV)",
-    "uploadAppend": "Ajouter des personnes à l'échantillon (Excel ou CSV)",
-    "errorsTitle": "Le fichier contient {{n}} erreurs. Corrigez-les et importez-le de nouveau.",
     "row": "Ligne",
     "column": "Colonne",
     "problem": "Problème",
-    "total": "Personnes",
     "withEmail": "Avec e-mail",
     "noEmail": "Sans e-mail (code)",
     "smallGroups": "Groupes de moins de 3 personnes (risque de réidentification) :",
-    "downloadCodes": "Télécharger les codes d'accès",
-    "codesHelp": "À remettre sur papier aux personnes sans e-mail. La ligne correspond à votre fichier.",
-    "loaded": "Échantillon chargé",
-    "chooseFile": "Choisir un fichier",
-    "fileHint": "Excel (.xlsx) ou CSV, 5 Mo maximum"
+    "errorsSummary": "{{errors}} dans {{rows}}. Rien n'a été chargé : corrigez le fichier et chargez-le à nouveau.",
+    "errorsN": "{{n}} erreurs",
+    "errorsOne": "1 erreur",
+    "rowsN": "{{n}} lignes",
+    "rowsOne": "1 ligne",
+    "value": "Valeur trouvée",
+    "fix": "Comment corriger",
+    "actionUpload": "Charger l'échantillon",
+    "actionReplace": "Remplacer l'échantillon",
+    "actionAppend": "Ajouter des personnes",
+    "fileHintShort": "Excel (.xlsx) ou CSV, 5 Mo max. · Modèle :",
+    "appendHint": "Vous pouvez charger le fichier complet avec les nouvelles personnes : celles qui y sont déjà (par leur e-mail) sont ignorées. Les personnes sans e-mail, dans un fichier séparé avec seulement les nouvelles.",
+    "codesN": "Codes d'accès ({{n}})",
+    "codesHelpShort": "Codes à remettre sur papier aux personnes sans e-mail.",
+    "distribution": "Répartition de l'échantillon",
+    "loadedN": "Échantillon chargé : {{n}} personnes.",
+    "addedN": "{{n}} nouvelles personnes ajoutées",
+    "addedOne": "1 nouvelle personne ajoutée",
+    "alreadyN": "{{n}} étaient déjà dans l'échantillon",
+    "alreadyOne": "1 était déjà dans l'échantillon",
+    "addedWait": "Elles recevront l'invitation quand vous cliquerez sur « Enregistrer » dans « Envois aux participants »."
   },
   "sampleErrors": {
     "EMPTY_FILE": "Le fichier ne contient aucune ligne de données.",
     "TOO_MANY_ROWS": "Trop de lignes (maximum {{limit}}).",
-    "MISSING_COLUMN": "Cette colonne obligatoire est manquante.",
+    "MISSING_COLUMN": "Une colonne obligatoire manque.",
     "DUPLICATE_COLUMN": "Colonne en double.",
-    "UNKNOWN_COLUMN": "Colonne inconnue : supprimez-la.",
-    "FORBIDDEN_COLUMN": "Colonne contenant des données interdites (nom, pièce d'identité, salaire, santé…) : supprimez-la.",
+    "UNKNOWN_COLUMN": "Colonne inconnue.",
+    "FORBIDDEN_COLUMN": "Colonne avec des données interdites (nom, pièce d'identité, salaire, santé…).",
     "REQUIRED": "Champ obligatoire vide.",
-    "INVALID_EMAIL": "E-mail non valide (utilisez SIN_CORREO si la personne n'en a pas).",
+    "INVALID_EMAIL": "Adresse e-mail non valide.",
     "DUPLICATE_EMAIL": "E-mail en double (déjà présent à la ligne {{firstRow}}).",
-    "EMAIL_ALREADY_IN_CAMPAIGN": "Cet e-mail figure déjà dans l'audit.",
-    "INVALID_VALUE": "Valeur non autorisée. Valeurs valides : {{allowed}}.",
-    "TOO_LONG": "Texte trop long (maximum {{limit}} caractères)."
+    "INVALID_VALUE": "Valeur non autorisée.",
+    "TOO_LONG": "Texte trop long (maximum {{limit}} caractères).",
+    "NO_EMAIL_IN_REUPLOAD": "Personne sans e-mail dans un fichier qui répète des personnes déjà chargées : impossible de savoir si elle est nouvelle.",
+    "NOTHING_NEW": "Toutes les personnes du fichier étaient déjà dans l'échantillon."
   },
   "sampleAlerts": {
     "SAMPLE_BELOW_MINIMUM": "L'échantillon ({{total}}) est inférieur au minimum d'entretiens complétés ({{minimum}}). Toutes les personnes seront tout de même invitées.",
@@ -378,7 +391,7 @@
     "UNSUPPORTED_FILE_TYPE": "Format non pris en charge : utilisez Excel (.xlsx) ou CSV.",
     "UNREADABLE_FILE": "Impossible de lire le fichier.",
     "UPLOAD_LIMIT_FILE_SIZE": "Le fichier dépasse 5 Mo.",
-    "INVALID_ACCESS_CODE": "Le code n'est pas valide. Vérifiez-le et réessayez.",
+    "INVALID_ACCESS_CODE": "Le code n'est pas valide. Vérifiez-le ou demandez-en un nouveau à votre auditeur.",
     "TOO_MANY_ATTEMPTS": "Trop de tentatives infructueuses. Patientez 15 minutes avant de réessayer.",
     "CAMPAIGN_NOT_FOUND": "Ce lien ne correspond à aucun entretien.",
     "ORG_HAS_OPEN_CAMPAIGNS": "L'organisation a des audits ouverts : elle ne peut pas changer d'organisme d'audit ni rester sans auditeur.",
@@ -409,7 +422,9 @@
     "NOT_REVIEWABLE": "Cette réponse n’est pas en attente de révision.",
     "REPORT_ALREADY_GENERATED": "Le rapport est déjà généré : les décisions ne peuvent plus être modifiées.",
     "ACCESS_REVOKED": "L’accès de cette personne a été révoqué.",
-    "MAXIMUM_ABOVE_LIMIT": "Le maximum ne peut pas dépasser {{ceiling}} entretiens : le minimum ({{minimum}}) plus {{percent}} %."
+    "MAXIMUM_ABOVE_LIMIT": "Le maximum ne peut pas dépasser {{ceiling}} entretiens : le minimum ({{minimum}}) plus {{percent}} %.",
+    "MAXIMUM_RANGE": "Le maximum doit être compris entre {{minimum}} (le minimum) et {{ceiling}} (le minimum + {{percent}} %).",
+    "MAXIMUM_RANGE_SCOPE": "Le maximum doit être compris entre {{minimum}} (le minimum) et {{ceiling}} (la population totale)."
   },
   "brand": {
     "sideNote": "Pour les organisations titulaires d'un certificat efr en vigueur."
@@ -806,8 +821,7 @@
     "restore": "rétablir le texte d'origine",
     "unsaved": "Des modifications ne sont pas enregistrées.",
     "confirmDiscard": "Des modifications ne sont pas enregistrées. Les abandonner ?",
-    "confirmRestore": "Revenir au texte d'origine de la plateforme ? Le texte modifié reste dans l'historique.",
-    "restored": "Texte d'origine rétabli",
+    "restored": "Texte d'origine restauré et enregistré",
     "testTo": "Envoyer ce brouillon en test à",
     "testSend": "envoyer un test",
     "testHint": "Le texte de l'éditeur est envoyé, même non enregistré, avec des données d'exemple et «[Prueba]» dans l'objet.",
@@ -816,7 +830,8 @@
     "restoredOriginal": "le texte d'origine a été rétabli",
     "loadVersion": "charger dans l'éditeur",
     "preview": "Aperçu",
-    "previewHint": "Avec des données d'exemple ; le bouton mène à la page d'accès."
+    "previewHint": "Avec des données d'exemple ; le bouton mène à la page d'accès.",
+    "restoreLoaded": "Texte d'origine chargé dans l'éditeur. Cliquez sur « Enregistrer » pour le réutiliser ou sur « Annuler les modifications » pour laisser le texte tel quel."
   },
   "sending": {
     "title": "Envois aux participants",
@@ -852,5 +867,25 @@
     "resendConfirm": "L’invitation sera renvoyée à {{n}} personnes dans la minute. Confirmer ?",
     "resendOk": "Renvoi programmé.",
     "resendItem": "Renvoi {{n}} par {{by}} : {{sent}} sur {{total}} envoyés"
+  },
+  "sampleFixes": {
+    "EMPTY_FILE": "Remplissez au moins une ligne sous les en-têtes du modèle.",
+    "TOO_MANY_ROWS": "Réduisez le nombre de lignes du fichier.",
+    "MISSING_COLUMN": "Ajoutez la colonne avec ce nom exact (comme dans le modèle).",
+    "DUPLICATE_COLUMN": "Gardez une seule colonne avec ce nom.",
+    "UNKNOWN_COLUMN": "Supprimez-la ou renommez-la comme dans le modèle.",
+    "FORBIDDEN_COLUMN": "Supprimez la colonne : la plateforme n'accepte pas ces données.",
+    "REQUIRED": "Remplissez la cellule.",
+    "INVALID_EMAIL": "Corrigez l'adresse ou écrivez SIN_CORREO si la personne n'en a pas.",
+    "DUPLICATE_EMAIL": "Gardez la personne une seule fois.",
+    "NO_EMAIL_IN_REUPLOAD": "Pour ajouter des personnes sans e-mail, chargez un fichier avec seulement les nouvelles personnes.",
+    "NOTHING_NEW": "Ajoutez au fichier les nouvelles personnes.",
+    "INVALID_VALUE": "Utilisez l'une de ces valeurs : {{allowed}}.",
+    "TOO_LONG": "Raccourcissez le texte."
+  },
+  "noAccess": {
+    "title": "Vous n'avez pas accès à cet audit",
+    "text": "L'audit n'existe pas ou ne vous est pas attribué. Si vous pensez devoir le voir, demandez à votre coordinateur de vous attribuer l'organisation.",
+    "back": "Aller à mes audits"
   }
 }

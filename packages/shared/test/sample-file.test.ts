@@ -34,7 +34,7 @@ describe('validateSampleFile', () => {
     );
     expect(r.ok).toBe(true);
     expect(r.errors).toEqual([]);
-    expect(r.stats).toEqual({ total: 3, withEmail: 2, noEmail: 1 });
+    expect(r.stats).toEqual({ total: 3, withEmail: 2, noEmail: 1, alreadyInSample: 0 });
     expect(r.rows[0]).toEqual({
       sourceRow: 2,
       email: 'ana@example.com',
@@ -71,22 +71,52 @@ describe('validateSampleFile', () => {
       ['x@example.com', 'Femenino', '25-30', '', 'B', '20', 'A'.repeat(121), 'quizá'],
       ['X@example.com', 'Hombre', '30-40', 'A', 'B'],
       ['', 'Hombre', '30-40', 'A', 'B'],
-      ['dup@example.com', 'Hombre', '30-40', 'A', 'B'],
-    ], { existingEmails: new Set(['dup@example.com']) });
+    ]);
     expect(r.ok).toBe(false);
     expect(r.rows).toEqual([]);
     expect(r.errors).toEqual([
-      { row: 2, column: 'correo', code: 'INVALID_EMAIL' },
-      { row: 3, column: 'sexo', code: 'INVALID_VALUE', allowed: ['Mujer', 'Hombre', 'Otro', 'No indica'] },
-      { row: 3, column: 'tramo_edad', code: 'INVALID_VALUE', allowed: ['<30', '30-40', '41-50', '51-60', '>60'] },
+      { row: 2, column: 'correo', code: 'INVALID_EMAIL', value: 'malo@' },
+      { row: 3, column: 'sexo', code: 'INVALID_VALUE', allowed: ['Mujer', 'Hombre', 'Otro', 'No indica'], value: 'Femenino' },
+      { row: 3, column: 'tramo_edad', code: 'INVALID_VALUE', allowed: ['<30', '30-40', '41-50', '51-60', '>60'], value: '25-30' },
       { row: 3, column: 'centro_trabajo', code: 'REQUIRED' },
-      { row: 3, column: 'tramo_antiguedad', code: 'INVALID_VALUE', allowed: ['<2', '2-5', '6-10', '>10'] },
-      { row: 3, column: 'area', code: 'TOO_LONG', limit: 120 },
-      { row: 3, column: 'turnos', code: 'INVALID_VALUE', allowed: ['Sí', 'No'] },
-      { row: 4, column: 'correo', code: 'DUPLICATE_EMAIL', firstRow: 3 },
+      { row: 3, column: 'tramo_antiguedad', code: 'INVALID_VALUE', allowed: ['<2', '2-5', '6-10', '>10'], value: '20' },
+      { row: 3, column: 'area', code: 'TOO_LONG', limit: 120, value: 'A'.repeat(40) + '…' },
+      { row: 3, column: 'turnos', code: 'INVALID_VALUE', allowed: ['Sí', 'No'], value: 'quizá' },
+      { row: 4, column: 'correo', code: 'DUPLICATE_EMAIL', firstRow: 3, value: 'X@example.com' },
       { row: 5, column: 'correo', code: 'REQUIRED' },
-      { row: 6, column: 'correo', code: 'EMAIL_ALREADY_IN_CAMPAIGN' },
     ]);
+  });
+
+  it('append: skips people already loaded and adds only the new ones (QA 5.4)', () => {
+    const r = validateSampleFile(H, [
+      ['ya@example.com', 'Mujer', '30-40', 'A', 'B'],
+      ['NUEVA@example.com', 'Hombre', '41-50', 'A', 'B'],
+      ['tambien@example.com', 'Mujer', '<30', 'A', 'B'],
+    ], { existingEmails: new Set(['ya@example.com', 'tambien@example.com']) });
+    expect(r.ok).toBe(true);
+    expect(r.rows.map((x) => x.email)).toEqual(['nueva@example.com']);
+    expect(r.stats).toEqual({ total: 1, withEmail: 1, noEmail: 0, alreadyInSample: 2 });
+  });
+
+  it('append: a repeated file with SIN_CORREO rows loads nothing, people without email cannot be recognized', () => {
+    const r = validateSampleFile(H, [
+      ['ya@example.com', 'Mujer', '30-40', 'A', 'B'],
+      ['SIN_CORREO', 'Hombre', '41-50', 'A', 'B'],
+      ['nueva@example.com', 'Mujer', '<30', 'A', 'B'],
+    ], { existingEmails: new Set(['ya@example.com']) });
+    expect(r.ok).toBe(false);
+    expect(r.errors).toEqual([{ row: 3, column: 'correo', code: 'NO_EMAIL_IN_REUPLOAD', value: 'SIN_CORREO' }]);
+  });
+
+  it('append: SIN_CORREO rows are fine in a file with only new people', () => {
+    const r = validateSampleFile(H, [['SIN_CORREO', 'Hombre', '41-50', 'A', 'B']], { existingEmails: new Set(['ya@example.com']) });
+    expect(r.ok).toBe(true);
+    expect(r.stats.alreadyInSample).toBe(0);
+  });
+
+  it('append: a file where everybody is already loaded is an error', () => {
+    const r = validateSampleFile(H, [['ya@example.com', 'Mujer', '30-40', 'A', 'B']], { existingEmails: new Set(['ya@example.com']) });
+    expect(r.errors).toEqual([{ row: 2, code: 'NOTHING_NEW' }]);
   });
 
   it('flags forbidden and unknown columns but keeps validating rows', () => {

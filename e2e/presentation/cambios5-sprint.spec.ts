@@ -160,6 +160,7 @@ test('cambios 5 sprint screenshots', async ({ page, browser }) => {
   await tall(page, TEXTS, '04-version-guardada-y-prueba');
   // Back to the original text.
   await page.getByTestId('mt-restore').click();
+  await page.getByTestId('mt-save').click();
   await expect(page.getByTestId('mt-status')).toContainText(/original/i);
   await page.unroute('**/api/config/mail-templates/*/*/test');
 

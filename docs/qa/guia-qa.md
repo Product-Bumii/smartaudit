@@ -49,12 +49,15 @@ Para cambiar de perfil: **Cerrar sesión** y entra con el otro alias.
 ![Nueva entidad](img/03-superadmin-nueva-entidad.png)
 
 **Crear la organización** (la empresa auditada): menú «Organizaciones» → «nueva organización». Elige país, zona
-horaria, idioma, la entidad y el coordinador.
+horaria, idioma, la entidad y el coordinador. En la lista, cada fila tiene **«Editar»** (nombre, país, zona horaria,
+idioma, entidad y coordinador) y **«Desactivar»**: la organización deja de ofrecerse para nuevas auditorías y conserva
+su histórico (no se borra). Solo cambia de entidad si no tiene auditorías abiertas.
 
 ![Nueva organización](img/04-superadmin-nueva-organizacion.png)
 
 **Configuración:** «Correos» para cambiar el texto de los correos (con vista previa y envío de prueba) y «Ajustes» para
-el remitente y un correo de prueba.
+el remitente y un correo de prueba. El correo de prueba **solo existe para superadmin**: no es un fallo que otros
+perfiles no lo vean. «Restaurar el texto original» solo lo carga en el editor: no se guarda hasta pulsar «Guardar».
 
 ![Textos de los correos](img/05-superadmin-textos-correos.png)
 ![Ajustes del correo](img/06-superadmin-ajustes-correo.png)
@@ -76,6 +79,11 @@ auditor responsable de cada organización (también puedes elegirte a ti).
 **Crear la auditoría:** en «Organizaciones», «nueva auditoría». Rellena la población total y la fecha de comienzo
 (**hoy**, para que se abra enseguida). El mínimo, el máximo y la ventana se calculan solos.
 
+**El máximo de entrevistas completadas:** al alcanzarlo, la auditoría se cierra sola. Por defecto es el mínimo y se
+puede subir **hasta el mínimo + 50 %**, sin pasar de la población total (decisión 100 de la Fundación). Ejemplo: con 120
+personas el mínimo es 20 y el máximo puede ir de 20 a 30; si escribes 31, la pantalla dice «El máximo debe estar entre
+20 (el mínimo) y 30 (el mínimo + 50 %)».
+
 ![Nueva auditoría](img/09-auditor-nueva-auditoria.png)
 
 **Subir la muestra:** descarga la plantilla, rellénala y súbela. Ejemplo de archivo CSV:
@@ -88,10 +96,15 @@ tucorreo+p3@gmail.com,Mujer,41-50,Planta norte,Técnico/a
 SIN_CORREO,No indica,>60,Sede central,Administrativo/a
 ```
 
-Si el archivo tiene errores, no se carga nada y se ve la lista de errores por fila:
+Si el archivo tiene errores, no se carga nada. Arriba se resume («6 errores en 6 filas») y debajo una tabla dice la
+fila, la columna, el valor encontrado, el problema y cómo corregirlo:
 
 ![Muestra con errores](img/10-auditor-muestra-con-errores.png)
 ![Muestra cargada](img/12-auditor-muestra-cargada.png)
+
+Con la muestra cargada, las cifras clave están arriba de la ficha (personas, con correo, sin correo, mínimo y máximo).
+Junto al título «Muestra» están las acciones: reemplazar la muestra (o «Añadir personas» si ya está en curso) y
+«Códigos de acceso» para las personas sin correo.
 
 **Confirmar los envíos («Guardar»):** con la muestra cargada **no se envía nada todavía**. Arriba aparece un aviso y,
 al final de la página, la sección «Envíos a los participantes» muestra a quién y cuándo se enviará, con la vista
@@ -100,6 +113,12 @@ previa del correo. Pulsa **«Guardar»** y confirma. A partir de ahí, la audito
 
 ![Aviso de envíos pendientes](img/11-auditor-muestra-cargada-aviso.png)
 ![Envíos pendientes y botón Guardar](img/13-envios-pendientes-guardar.png)
+
+**Añadir personas con la auditoría en curso:** «Añadir personas» y sube el archivo. Puede ser el mismo archivo con las
+personas nuevas añadidas: las que ya están (por su correo) se ignoran y la ficha dice «1 persona nueva añadida · 8 ya
+estaban en la muestra». Las personas **sin correo** no se pueden reconocer, así que si el archivo repite personas y trae
+filas `SIN_CORREO` no se carga nada: súbelas en un archivo aparte, solo con las nuevas. Las personas añadidas no reciben
+nada hasta volver a pulsar «Guardar».
 
 **Reenviar invitaciones:** con la auditoría en curso, en la misma sección. Se reenvían solo a quien no ha terminado.
 
@@ -111,10 +130,16 @@ Abre la invitación que llega a `+p1` (mejor desde el **móvil**). Verás un avi
 entrevista: **se responde escribiendo**, con tus palabras. Si algo no se entiende, puedes preguntar. El botón
 «Prefiero no responder» salta la pregunta.
 
+**Idioma:** solo se ofrecen los idiomas que la Fundación ha aprobado en el cuestionario y que la auditoría tiene
+marcados. Hoy solo está aprobado el español, así que **no aparece selector de idioma**. Cuando haya más de uno, sale
+arriba y cambia a la vez el aviso previo y la entrevista.
+
 <img src="img/14-participante-aviso-previo.png" width="300" alt="Aviso previo"> <img src="img/15-participante-entrevista.png" width="300" alt="Entrevista">
 
-Las personas **sin correo** entran con un **código en papel**: el auditor lo descarga en la muestra («Descargar códigos
-de acceso») y la persona lo escribe en la página de la auditoría.
+Las personas **sin correo** entran con un **código en papel**: el auditor lo descarga en la muestra («Códigos
+de acceso») y la persona lo escribe en la página de la auditoría. Con un código falso se queda en la misma página con
+el mensaje «El código no es válido. Revísalo o pide uno nuevo a tu auditor»; tras varios intentos fallidos se bloquea
+un rato.
 
 <img src="img/16-participante-codigo-en-papel.png" width="300" alt="Código en papel">
 
@@ -133,6 +158,11 @@ desde «Resultados».
 ![Aviso de confidencialidad](img/21-auditor-aviso-confidencialidad.png)
 ![Respuestas individuales](img/22-auditor-respuestas-individuales.png)
 ![Síntesis](img/23-auditor-sintesis.png)
+
+**Auditoría ajena (prueba 8.2):** como superadmin crea otra organización para `+coord`; como `+coord` crea el auditor
+`+auditor2` y hazlo responsable de ella. Con `+auditor2` crea una auditoría y copia la dirección del navegador
+(`…/campaigns/…`). Cierra sesión, entra con `+auditor` y pega la dirección: debe salir «No tienes acceso a esta
+auditoría», sin ningún dato.
 
 ## 9. Si algo falla
 

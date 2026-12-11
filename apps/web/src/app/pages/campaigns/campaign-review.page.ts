@@ -5,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { NoAccessComponent } from '../../shared/no-access.component';
 import { ApiService, toApiFailure } from '../../core/api.service';
 import { I18nService } from '../../core/i18n.service';
 import type { LocalizedText, ReviewDecision, ReviewItemDto, ReviewListDto } from '../../core/models';
@@ -24,8 +25,9 @@ interface Draft {
  */
 @Component({
   selector: 'app-campaign-review',
-  imports: [RouterLink, FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe],
+  imports: [NoAccessComponent, RouterLink, FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe],
   template: `
+    @if (noAccess()) { <app-no-access /> } @else {
     <div class="page-header">
       <div class="titles">
         <a class="back-link" [routerLink]="['/campaigns', id()]">← {{ 'results.backToAudit' | translate }}</a>
@@ -117,6 +119,7 @@ interface Draft {
       }
     }
     }
+    }
   `,
   styles: `
     .toolbar { margin: 8px 0 24px; }
@@ -148,6 +151,8 @@ export class CampaignReviewPage implements OnInit {
   readonly list = signal<ReviewListDto | null>(null);
   readonly busy = signal(false);
   readonly denied = signal(false);
+  /** Not found or not the user's (QA 8.2). */
+  readonly noAccess = signal(false);
   private readonly drafts = signal<Record<string, Draft>>({});
 
   /** Items grouped by question, in questionnaire order (the API already sorts them). */
@@ -182,7 +187,9 @@ export class CampaignReviewPage implements OnInit {
       }
       this.drafts.set(drafts);
     } catch (e) {
-      if (toApiFailure(e).status === 403) this.denied.set(true);
+      const status = toApiFailure(e).status;
+      if (status === 403) this.denied.set(true);
+      else if (status === 404 || status === 400) this.noAccess.set(true);
       else this.notify.error(e);
     }
   }

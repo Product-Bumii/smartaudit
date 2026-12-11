@@ -156,7 +156,7 @@ export async function uploadSample(
   }
   const { headers, rows } = await parseSampleFile(file.buffer, file.originalname);
 
-  // Existing emails in the campaign (append mode): compare by keyed hash, never by clear text.
+  // Existing emails in the campaign (append mode): compare by keyed hash, never by clear text. Those rows are skipped.
   let existingEmails = new Set<string>();
   if (mode === 'append') {
     const emailIdx = headers.findIndex((h) => normalizeHeader(h) === 'correo');
@@ -235,7 +235,7 @@ export async function uploadSample(
     resourceType: 'campaign',
     resourceId: String(campaign._id),
     organizationId: String(campaign.organizationId),
-    meta: { mode, rows: result.stats.total, withEmail: result.stats.withEmail, noEmail: result.stats.noEmail },
+    meta: { mode, rows: result.stats.total, withEmail: result.stats.withEmail, noEmail: result.stats.noEmail, alreadyInSample: result.stats.alreadyInSample },
   });
   return { stats: result.stats, distinctValues: result.distinctValues };
 }
@@ -245,13 +245,15 @@ export async function sampleSummary(campaign: CampaignDocument) {
   const respondents = await Respondent.find({ campaignId: campaign._id }, { demographics: 1, status: 1 }).lean();
   const noEmail = await ParticipantContact.countDocuments({ campaignId: campaign._id, noEmail: true });
   const demographics = respondents.map((r) => r.demographics as Demographics);
-  const countBy = (field: keyof Demographics) => {
+  /** Category fields keep the template order (<30, 30-40…); free text is sorted alphabetically. */
+  const countBy = (field: keyof Demographics, order?: readonly string[]) => {
     const m = new Map<string, number>();
     demographics.forEach((d) => {
       const v = d[field];
       if (v !== null && v !== undefined) m.set(String(v), (m.get(String(v)) ?? 0) + 1);
     });
-    return [...m.entries()].map(([value, count]) => ({ value, count })).sort((a, b) => a.value.localeCompare(b.value, 'es'));
+    const items = [...m.entries()].map(([value, count]) => ({ value, count }));
+    return order ? items.sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value)) : items.sort((a, b) => a.value.localeCompare(b.value, 'es'));
   };
   const minimum = campaign.sampling?.minimum ?? null;
   return {
@@ -261,7 +263,7 @@ export async function sampleSummary(campaign: CampaignDocument) {
     minimum,
     alerts: sampleAlerts(respondents.length, minimum),
     byStatus: countStatuses(respondents.map((r) => r.status as string)),
-    distribution: { sex: countBy('sex'), ageBand: countBy('ageBand') },
+    distribution: { sex: countBy('sex', SEX_VALUES), ageBand: countBy('ageBand', AGE_BANDS) },
     distinctValues: { workCenter: countBy('workCenter'), jobType: countBy('jobType'), area: countBy('area') },
     smallGroups: smallGroups(demographics),
     loadedAt: campaign.sampleLoadedAt,

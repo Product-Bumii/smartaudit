@@ -170,7 +170,7 @@ describe('sample template, upload and validation', () => {
       .set('Cookie', auditor)
       .attach('file', sample('muestra-valida-30.csv'), 'muestra-valida-30.csv')
       .expect(200);
-    expect(res.body.stats).toEqual({ total: 30, withEmail: 25, noEmail: 5 });
+    expect(res.body.stats).toEqual({ total: 30, withEmail: 25, noEmail: 5, alreadyInSample: 0 });
     expect(res.body.campaign.status).toBe('muestra_cargada');
     expect(res.body.campaign.sampleSize).toBe(30);
     expect(res.body.campaign.statusHistory.map((h: { to: string }) => h.to)).toEqual(['borrador', 'muestra_cargada']);
@@ -239,12 +239,20 @@ describe('sample template, upload and validation', () => {
     expect(res.body.error.code).toBe('SAMPLE_MODE_NOT_ALLOWED');
   });
 
-  it('appends while running and detects emails already in the campaign', async () => {
+  it('appends while running: skips people already loaded, and never guesses about people without email', async () => {
     await Campaign.updateOne({ _id: campaignId }, { $set: { status: 'en_curso' } });
-    const dup = await request(env.app).post(`/api/campaigns/${campaignId}/sample?mode=append`).set('Cookie', auditor).attach('file', sample('muestra-valida-30.csv'), 'm.csv').expect(422);
-    expect(dup.body.error.details.errors[0].code).toBe('EMAIL_ALREADY_IN_CAMPAIGN');
+    // The same file again: everybody with email is already there and the SIN_CORREO rows cannot be recognized.
+    const again = await request(env.app).post(`/api/campaigns/${campaignId}/sample?mode=append`).set('Cookie', auditor).attach('file', sample('muestra-valida-30.csv'), 'm.csv').expect(422);
+    const codes = new Set(again.body.error.details.errors.map((e: { code: string }) => e.code));
+    expect(codes).toEqual(new Set(['NO_EMAIL_IN_REUPLOAD']));
+    // The file again with one new person and without the SIN_CORREO rows: only the new one is added.
+    const csv = sample('muestra-valida-30.csv').toString('utf8').replace('\uFEFF', '').trim().split(/\r?\n/).filter((l) => !l.startsWith('SIN_CORREO'));
+    csv.push('nueva.qa@andina.example,Mujer,30-40,Sede Bogotá,Técnico');
+    const plusOne = await request(env.app).post(`/api/campaigns/${campaignId}/sample?mode=append`).set('Cookie', auditor).attach('file', Buffer.from(csv.join('\n')), 'm.csv').expect(200);
+    expect(plusOne.body.stats).toMatchObject({ total: 1, alreadyInSample: 25 });
+    expect(plusOne.body.campaign.sampleSize).toBe(31);
     const ok = await request(env.app).post(`/api/campaigns/${campaignId}/sample?mode=append`).set('Cookie', auditor).attach('file', sample('muestra-valida-pequena-12.csv'), 'p.csv').expect(200);
-    expect(ok.body.campaign.sampleSize).toBe(42);
+    expect(ok.body.campaign.sampleSize).toBe(43);
     expect(ok.body.campaign.status).toBe('en_curso');
     await Campaign.updateOne({ _id: campaignId }, { $set: { status: 'muestra_cargada' } });
     await request(env.app).post(`/api/campaigns/${campaignId}/sample`).set('Cookie', auditor).attach('file', sample('muestra-valida-30.csv'), 'm.csv').expect(200);

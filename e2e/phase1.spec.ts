@@ -78,7 +78,11 @@ test('phase 1 end-to-end flow', async ({ page }) => {
   // F+f: the maximum may be at most 50 % above the minimum (decision 100).
   await expect(page.getByTestId('cf-max-range')).toHaveText('Permitido: entre 20 y 30');
   await page.getByTestId('cf-max').fill('31');
-  await expect(page.getByTestId('cf-problems')).toContainText('no puede superar 30 entrevistas');
+  await expect(page.getByTestId('cf-problems')).toContainText('El máximo debe estar entre 20 (el mínimo) y 30 (el mínimo + 50 %).');
+  // A small population caps it first (QA 4.2): 15 people → minimum 14, at most 15.
+  await page.getByTestId('cf-scope').fill('15');
+  await expect(page.getByTestId('cf-problems')).toContainText('El máximo debe estar entre 14 (el mínimo) y 15 (la población total).');
+  await page.getByTestId('cf-scope').fill('120');
   await page.getByTestId('cf-max').fill('25');
   await expect(page.getByTestId('cf-maximum')).toHaveText('25');
   await page.getByTestId('cf-submit').click();

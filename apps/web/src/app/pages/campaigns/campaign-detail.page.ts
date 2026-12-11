@@ -6,6 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiService, toApiFailure } from '../../core/api.service';
 import type { CampaignDto, CampaignStatus, SampleError, SampleSummary, SendingStateDto } from '../../core/models';
 import { NotifyService } from '../../core/notify.service';
+import { NoAccessComponent } from '../../shared/no-access.component';
 import { TzDatePipe } from '../../shared/tz-date.pipe';
 import { CampaignProgressComponent } from './campaign-progress.component';
 import { CampaignSendingComponent } from './campaign-sending.component';
@@ -14,8 +15,9 @@ const EDITABLE: CampaignStatus[] = ['borrador', 'muestra_cargada'];
 
 @Component({
   selector: 'app-campaign-detail',
-  imports: [RouterLink, MatButtonModule, MatProgressBarModule, TranslatePipe, TzDatePipe, CampaignProgressComponent, CampaignSendingComponent],
+  imports: [RouterLink, MatButtonModule, MatProgressBarModule, TranslatePipe, TzDatePipe, NoAccessComponent, CampaignProgressComponent, CampaignSendingComponent],
   template: `
+    @if (noAccess()) { <app-no-access /> }
     @if (campaign(); as c) {
       <div class="page-header">
         <div class="titles">
@@ -42,20 +44,23 @@ const EDITABLE: CampaignStatus[] = ['borrador', 'muestra_cargada'];
         <div class="alert info" role="status" data-testid="aggregate-notice">{{ 'campaigns.aggregateHint' | translate }}</div>
       }
 
-      <div class="stats">
+      <!-- Key figures first (QA 4.4): the sample against the minimum and the maximum. -->
+      <div class="stats" data-testid="key-figures">
+        <div class="stat"><span class="value" data-testid="campaign-sample-size">{{ c.sampleSize }}</span><span class="label">{{ 'campaigns.sampleSize' | translate }}</span></div>
+        @if (summary(); as s) {
+          <div class="stat"><span class="value" data-testid="sample-with-email">{{ s.withEmail }}</span><span class="label">{{ 'sample.withEmail' | translate }}</span></div>
+          <div class="stat"><span class="value" data-testid="sample-no-email">{{ s.noEmail }}</span><span class="label">{{ 'sample.noEmail' | translate }}</span></div>
+        }
         <div class="stat">
           <span class="value" data-testid="campaign-minimum">{{ c.sampling?.minimum ?? '—' }}</span>
           <span class="label">{{ 'campaigns.minimum' | translate }}</span>
-          @if (c.sampling) { <span class="meta">{{ 'campaignForm.bracket' | translate: { min: c.sampling.bracket.min, max: c.sampling.bracket.max ?? '∞' } }} · {{ 'campaigns.tableVersion' | translate: { v: c.sampling.tableVersion } }}</span> }
+          @if (c.sampling) { <span class="meta">{{ 'campaignForm.bracket' | translate: { min: c.sampling.bracket.min, max: c.sampling.bracket.max ?? '∞' } }}</span> }
         </div>
         <div class="stat">
           <span class="value" data-testid="campaign-maximum">{{ c.sampling?.maximum ?? '—' }}</span>
           <span class="label">{{ 'campaigns.maximum' | translate }}</span>
-          <span class="meta">{{ 'campaigns.maximumHint' | translate }}</span>
+          <span class="meta">{{ 'campaigns.maximumHintShort' | translate }}</span>
         </div>
-        <div class="stat"><span class="value" data-testid="campaign-sample-size">{{ c.sampleSize }}</span><span class="label">{{ 'campaigns.sampleSize' | translate }}</span></div>
-        <div class="stat"><span class="value">{{ c.m1Config.scopeSize }}</span><span class="label">{{ 'campaignForm.scopeSize' | translate }}</span></div>
-        <div class="stat"><span class="value small">{{ c.m1Config.interviewStartDate | tzDate: 'UTC' : 'date' }}</span><span class="label">{{ 'campaigns.interviewStartDate' | translate }}</span></div>
       </div>
       @if (c.sampling?.maximum && c.sampleSize > 0 && c.sampling!.maximum! > c.sampleSize && c.m1Config.maxCompleted) {
         <div class="alert warn" role="status" data-testid="maximum-above-sample">{{ 'campaigns.maximumAboveSample' | translate: { max: c.sampling!.maximum, n: c.sampleSize } }}</div>
@@ -66,13 +71,15 @@ const EDITABLE: CampaignStatus[] = ['borrador', 'muestra_cargada'];
           <section class="card">
             <h2 class="section-title">{{ 'campaignForm.data' | translate }}</h2>
             <dl class="kv">
+              <div><dt>{{ 'campaignForm.scopeSize' | translate }}</dt><dd data-testid="campaign-scope">{{ c.m1Config.scopeSize }}</dd></div>
+              <div><dt>{{ 'campaigns.interviewStartDate' | translate }}</dt><dd>{{ c.m1Config.interviewStartDate | tzDate: 'UTC' : 'date' }}</dd></div>
               <div><dt>{{ 'campaignForm.norm' | translate }}</dt><dd>efr {{ c.m1Config.norm }}</dd></div>
               <div><dt>{{ 'campaigns.auditType' | translate }}</dt><dd>{{ 'auditTypes.' + c.m1Config.auditType | translate }}</dd></div>
               <div><dt>{{ 'campaigns.wellbeing' | translate }}</dt><dd data-testid="campaign-wellbeing">{{ (c.m1Config.wellbeing ? 'common.yes' : 'common.no') | translate }}</dd></div>
               <div><dt>{{ 'campaignForm.excellence' | translate }}</dt><dd>{{ (c.m1Config.excellence ? 'common.yes' : 'common.no') | translate }}</dd></div>
               <div><dt>{{ 'campaignForm.efrManager' | translate }}</dt><dd>{{ c.m1Config.efrManagerName || '—' }}</dd></div>
               <div><dt>{{ 'campaigns.offeredLanguages' | translate }}</dt><dd>@for (l of c.questionnaire?.offeredLanguages ?? []; track l) { <span class="chip">{{ 'lang.' + l | translate }}</span> }</dd></div>
-              <div><dt>{{ 'campaigns.questionnaire' | translate }}</dt><dd>{{ 'campaigns.questionnaireVersion' | translate: { v: c.questionnaire?.version } }}</dd></div>
+              <div><dt>{{ 'campaigns.questionnaire' | translate }}</dt><dd>{{ 'campaigns.questionnaireVersion' | translate: { v: c.questionnaire?.version } }}@if (c.sampling) { · {{ 'campaigns.tableVersion' | translate: { v: c.sampling.tableVersion } }} }</dd></div>
             </dl>
           </section>
           <section class="card">
@@ -109,37 +116,57 @@ const EDITABLE: CampaignStatus[] = ['borrador', 'muestra_cargada'];
 
         @if (canManage()) {
           <section class="card alt" data-testid="sample-section">
-            <h2 class="section-title">{{ 'sample.title' | translate }}</h2>
-            <p class="intro">{{ 'sample.intro' | translate }}</p>
-            <div class="row-actions">
-              <button mat-stroked-button (click)="download('/campaigns/sample-template?format=xlsx')">{{ 'sample.templateXlsx' | translate }}</button>
-              <button mat-button (click)="download('/campaigns/sample-template?format=csv')">{{ 'sample.templateCsv' | translate }}</button>
-            </div>
-
-            @if (sampleMode(); as mode) {
-              <div class="upload">
-                <label class="file-label" for="sample-file">{{ (mode === 'append' ? 'sample.uploadAppend' : (c.sampleSize ? 'sample.uploadReplace' : 'sample.upload')) | translate }}</label>
-                <div class="row-actions">
+            <div class="section-head">
+              <h2 class="section-title">{{ 'sample.title' | translate }}</h2>
+              <div class="row-actions">
+                @if (sampleMode(); as mode) {
                   <input #fileInput id="sample-file" class="file-input" type="file" accept=".xlsx,.csv" (change)="upload($event, mode)" data-testid="sample-file" [disabled]="uploading()" />
-                  <button mat-flat-button type="button" (click)="fileInput.click()" [disabled]="uploading()">{{ 'sample.chooseFile' | translate }}</button>
-                  <span class="muted">{{ 'sample.fileHint' | translate }}</span>
-                </div>
-                @if (uploading()) { <mat-progress-bar mode="indeterminate" /> }
+                  <button mat-flat-button type="button" (click)="fileInput.click()" [disabled]="uploading()" data-testid="sample-upload">
+                    {{ (mode === 'append' ? 'sample.actionAppend' : (c.sampleSize ? 'sample.actionReplace' : 'sample.actionUpload')) | translate }}
+                  </button>
+                }
+                @if (summary()?.noEmail) {
+                  <button mat-stroked-button (click)="download('/campaigns/' + c.id + '/access-codes?format=xlsx')" [title]="'sample.codesHelpShort' | translate" data-testid="download-codes">{{ 'sample.codesN' | translate: { n: summary()!.noEmail } }}</button>
+                  <button mat-button (click)="download('/campaigns/' + c.id + '/access-codes?format=csv')">csv</button>
+                }
+              </div>
+            </div>
+            <p class="note file-note">
+              {{ 'sample.fileHintShort' | translate }}
+              <a href="" (click)="$event.preventDefault(); download('/campaigns/sample-template?format=xlsx')">Excel</a> ·
+              <a href="" (click)="$event.preventDefault(); download('/campaigns/sample-template?format=csv')">CSV</a>
+            </p>
+            @if (!c.sampleSize) { <p class="intro">{{ 'sample.intro' | translate }}</p> }
+            @if (sampleMode() === 'append') { <p class="intro" data-testid="append-hint">{{ 'sample.appendHint' | translate }}</p> }
+            @if (summary()?.noEmail) { <p class="note">{{ 'sample.codesHelpShort' | translate }}</p> }
+            @if (uploading()) { <mat-progress-bar mode="indeterminate" /> }
+
+            @if (lastUpload(); as u) {
+              <div class="alert success" role="status" data-testid="sample-upload-result">
+                @if (u.mode === 'append') {
+                  <strong>{{ (u.added === 1 ? 'sample.addedOne' : 'sample.addedN') | translate: { n: u.added } }}</strong>
+                  @if (u.already) { · {{ (u.already === 1 ? 'sample.alreadyOne' : 'sample.alreadyN') | translate: { n: u.already } }} }
+                  <br />{{ 'sample.addedWait' | translate }}
+                } @else {
+                  <strong>{{ 'sample.loadedN' | translate: { n: u.added } }}</strong>
+                }
               </div>
             }
 
             @if (errors().length) {
               <div class="alert error" role="alert" data-testid="sample-errors">
-                <strong>{{ 'sample.errorsTitle' | translate: { n: errors().length } }}</strong>
+                <strong data-testid="sample-errors-summary">{{ 'sample.errorsSummary' | translate: { errors: (errors().length === 1 ? 'sample.errorsOne' : 'sample.errorsN') | translate: { n: errors().length }, rows: (errorRows() === 1 ? 'sample.rowsOne' : 'sample.rowsN') | translate: { n: errorRows() } } }}</strong>
                 <div class="table-wrap">
-                  <table class="simple-table">
-                    <thead><tr><th>{{ 'sample.row' | translate }}</th><th>{{ 'sample.column' | translate }}</th><th>{{ 'sample.problem' | translate }}</th></tr></thead>
+                  <table class="simple-table errors-table">
+                    <thead><tr><th>{{ 'sample.row' | translate }}</th><th>{{ 'sample.column' | translate }}</th><th>{{ 'sample.value' | translate }}</th><th>{{ 'sample.problem' | translate }}</th><th>{{ 'sample.fix' | translate }}</th></tr></thead>
                     <tbody>
                       @for (e of errors(); track $index) {
                         <tr>
                           <td class="tech">{{ e.row }}</td>
                           <td class="tech">{{ e.column ?? '—' }}</td>
-                          <td>{{ 'sampleErrors.' + e.code | translate: { allowed: e.allowed?.join(', '), firstRow: e.firstRow, limit: e.limit } }}</td>
+                          <td class="tech found">{{ e.value ?? '—' }}</td>
+                          <td>{{ 'sampleErrors.' + e.code | translate: { firstRow: e.firstRow, limit: e.limit } }}</td>
+                          <td>{{ 'sampleFixes.' + e.code | translate: { allowed: e.allowed?.join(', ') } }}</td>
                         </tr>
                       }
                     </tbody>
@@ -149,13 +176,6 @@ const EDITABLE: CampaignStatus[] = ['borrador', 'muestra_cargada'];
             }
 
             @if (summary(); as s) {
-              @if (s.total > 0) {
-                <div class="stats inner">
-                  <div class="stat"><span class="value">{{ s.total }}</span><span class="label">{{ 'sample.total' | translate }}</span></div>
-                  <div class="stat"><span class="value">{{ s.withEmail }}</span><span class="label">{{ 'sample.withEmail' | translate }}</span></div>
-                  <div class="stat"><span class="value">{{ s.noEmail }}</span><span class="label">{{ 'sample.noEmail' | translate }}</span></div>
-                </div>
-              }
               @for (a of s.alerts; track a) {
                 <div class="alert warn" role="status" data-testid="sample-alert">{{ 'sampleAlerts.' + a | translate: { minimum: s.minimum, total: s.total } }}</div>
               }
@@ -164,33 +184,18 @@ const EDITABLE: CampaignStatus[] = ['borrador', 'muestra_cargada'];
                   @for (g of s.smallGroups; track g.field + g.value) { <span class="chip">{{ 'demographics.' + g.field | translate }}: {{ g.value }} ({{ g.count }})</span> }
                 </div>
               }
-              @if (s.noEmail > 0) {
-                <div class="codes">
-                  <div class="row-actions">
-                    <button mat-flat-button (click)="download('/campaigns/' + c.id + '/access-codes?format=xlsx')" data-testid="download-codes">{{ 'sample.downloadCodes' | translate }}</button>
-                    <button mat-button (click)="download('/campaigns/' + c.id + '/access-codes?format=csv')">csv</button>
-                  </div>
-                  <p class="muted">{{ 'sample.codesHelp' | translate }}</p>
-                </div>
-              }
               @if (s.total > 0) {
-                <div class="grid-3">
-                  <div>
-                    <h3>{{ 'demographics.workCenter' | translate }}</h3>
-                    <ul class="values" data-testid="distinct-workcenter">@for (v of s.distinctValues.workCenter; track v.value) { <li><span>{{ v.value }}</span><span class="count">{{ v.count }}</span></li> }</ul>
+                <details class="dist" open>
+                  <summary>{{ 'sample.distribution' | translate }}</summary>
+                  <div class="dist-grid">
+                    @for (t of distributionTables(); track t.key) {
+                      <table class="compact" [attr.data-testid]="t.testId">
+                        <thead><tr><th>{{ 'demographics.' + t.key | translate }}</th><th class="num">n</th></tr></thead>
+                        <tbody>@for (v of t.items; track v.value) { <tr><td>{{ v.value }}</td><td class="num">{{ v.count }}</td></tr> }</tbody>
+                      </table>
+                    }
                   </div>
-                  <div>
-                    <h3>{{ 'demographics.jobType' | translate }}</h3>
-                    <ul class="values" data-testid="distinct-jobtype">@for (v of s.distinctValues.jobType; track v.value) { <li><span>{{ v.value }}</span><span class="count">{{ v.count }}</span></li> }</ul>
-                  </div>
-                  <div>
-                    <h3>{{ 'demographics.sex' | translate }} / {{ 'demographics.ageBand' | translate }}</h3>
-                    <ul class="values">
-                      @for (v of s.distribution.sex; track v.value) { <li><span>{{ v.value }}</span><span class="count">{{ v.count }}</span></li> }
-                      @for (v of s.distribution.ageBand; track v.value) { <li><span>{{ v.value }}</span><span class="count">{{ v.count }}</span></li> }
-                    </ul>
-                  </div>
-                </div>
+                </details>
               }
             }
           </section>
@@ -241,17 +246,20 @@ const EDITABLE: CampaignStatus[] = ['borrador', 'muestra_cargada'];
     .days { margin: 12px 0 0; }
     .q-chips, .legend { display: flex; flex-wrap: wrap; gap: 6px; }
     .legend { margin-top: 12px; }
-    .intro { margin: 0 0 20px; max-width: 680px; }
-    .upload { margin: 28px 0; display: grid; gap: 10px; max-width: 520px; }
-    .file-label { font-weight: 700; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .section-head .section-title { margin: 0; }
+    .file-note { margin: 8px 0 16px; }
+    .intro { margin: 0 0 12px; max-width: 720px; }
     .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
-    .stats.inner { margin: 28px 0; }
-    .codes { margin: 0 0 28px; display: flex; flex-direction: column; gap: 8px; }
-    .codes p { margin: 0; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
-    .values { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--efr-border-strong); font-size: 15px; }
-    .values li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--efr-border-strong); }
-    .count { font-weight: 700; color: var(--efr-orange); }
+    .alert { margin-top: 12px; }
+    .errors-table .found { color: var(--efr-orange); font-weight: 700; word-break: break-all; }
+    .dist { margin-top: 20px; }
+    .dist summary { cursor: pointer; font-weight: 700; margin-bottom: 12px; }
+    .dist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; align-items: start; }
+    .compact { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .compact th { text-align: left; font-weight: 700; padding: 6px 0; border-bottom: 1px solid var(--efr-border-strong); }
+    .compact td { padding: 5px 0; border-bottom: 1px solid var(--efr-border); }
+    .compact .num { text-align: right; font-weight: 700; color: var(--efr-orange); }
     .history { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--efr-border); font-size: 15px; }
     .history li { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--efr-border); }
     .when { color: var(--efr-gray-dark); font-size: 14px; }
@@ -266,8 +274,24 @@ export class CampaignDetailPage implements OnInit {
   readonly campaign = signal<CampaignDto | null>(null);
   readonly orgName = signal<string>('');
   readonly summary = signal<SampleSummary | null>(null);
+  /** Not found or not the user's (QA 8.2). */
+  readonly noAccess = signal(false);
   readonly errors = signal<SampleError[]>([]);
   readonly uploading = signal(false);
+  /** What the last upload did (QA 5.4): in append mode, people added and people already in the sample. */
+  readonly lastUpload = signal<{ mode: 'replace' | 'append'; added: number; already: number } | null>(null);
+  /** Distinct rows with errors, for the summary «3 errores en 2 filas» (QA 4.3). */
+  readonly errorRows = computed(() => new Set(this.errors().map((e) => e.row)).size);
+  readonly distributionTables = computed(() => {
+    const s = this.summary();
+    if (!s) return [];
+    return [
+      { key: 'sex', testId: 'distinct-sex', items: s.distribution.sex },
+      { key: 'ageBand', testId: 'distinct-age', items: s.distribution.ageBand },
+      { key: 'workCenter', testId: 'distinct-workcenter', items: s.distinctValues.workCenter },
+      { key: 'jobType', testId: 'distinct-jobtype', items: s.distinctValues.jobType },
+    ];
+  });
   /** Sends pending the auditor's «Guardar» (decision 107): the notice at the top points to the button. */
   readonly sending = signal<SendingStateDto | null>(null);
 
@@ -296,7 +320,9 @@ export class CampaignDetailPage implements OnInit {
       this.orgName.set(res.organization.name);
       if (this.canManage()) this.summary.set(await this.api.get<SampleSummary>(`/campaigns/${this.id()}/sample/summary`));
     } catch (e) {
-      this.notify.error(e);
+      const status = toApiFailure(e).status;
+      if (!this.campaign() && (status === 404 || status === 403 || status === 400)) this.noAccess.set(true);
+      else this.notify.error(e);
     }
   }
 
@@ -306,9 +332,10 @@ export class CampaignDetailPage implements OnInit {
     if (!file) return;
     this.uploading.set(true);
     this.errors.set([]);
+    this.lastUpload.set(null);
     try {
-      await this.api.upload(`/campaigns/${this.id()}/sample?mode=${mode}`, file);
-      this.notify.ok('sample.loaded');
+      const res = await this.api.upload<{ stats: { total: number; alreadyInSample: number } }>(`/campaigns/${this.id()}/sample?mode=${mode}`, file);
+      this.lastUpload.set({ mode, added: res.stats.total, already: res.stats.alreadyInSample });
       await this.load();
     } catch (e) {
       const f = toApiFailure(e);

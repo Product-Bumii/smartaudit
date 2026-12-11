@@ -230,7 +230,8 @@
     "extension": "Extension",
     "extensionText": "from {{from}} to {{to}}",
     "wellbeing": "Well-being component",
-    "scheduledHint": "Scheduled audit: it will open by itself on {{opens}} and the invitations will go out. Until then you can edit it and replace the sample."
+    "scheduledHint": "Scheduled audit: it will open by itself on {{opens}} and the invitations will go out. Until then you can edit it and replace the sample.",
+    "maximumHintShort": "When reached, the audit closes by itself."
   },
   "auditTypes": {
     "inicial": "Initial",
@@ -272,10 +273,10 @@
     "noOrganizations": "You have no organizations assigned. Your audit coordinator must assign one before you can create the audit.",
     "interviewStartDateHint": "The window opens that day and lasts 10 business days",
     "maxCompleted": "Maximum completed interviews",
-    "maxCompletedHint": "Empty = the minimum. When it is reached, the audit closes automatically.",
+    "maxCompletedHint": "When this number of completed interviews is reached, the audit closes by itself. Empty = the minimum.",
     "wellbeing": "Includes the Well-being component (questions P11 to P15)",
     "maxRange": "Allowed: between {{minimum}} and {{ceiling}}",
-    "maxUpTo": "(at most {{ceiling}})"
+    "maxUpTo": "You can raise it up to {{ceiling}}."
   },
   "questionStates": {
     "active": "Will be asked",
@@ -287,36 +288,48 @@
     "intro": "Download the template, fill it in without names or identifying data and upload it. If there are errors nothing is loaded.",
     "templateXlsx": "Excel template",
     "templateCsv": "CSV template",
-    "upload": "Upload sample (Excel or CSV)",
-    "uploadReplace": "Replace the sample (Excel or CSV)",
-    "uploadAppend": "Add people to the sample (Excel or CSV)",
-    "errorsTitle": "The file has {{n}} errors. Fix them and upload it again.",
     "row": "Row",
     "column": "Column",
     "problem": "Problem",
-    "total": "People",
     "withEmail": "With email",
     "noEmail": "Without email (code)",
     "smallGroups": "Groups with fewer than 3 people (re-identification risk):",
-    "downloadCodes": "Download access codes",
-    "codesHelp": "To hand out on paper to people without email. The row refers to your file.",
-    "loaded": "Sample loaded",
-    "chooseFile": "Choose file",
-    "fileHint": "Excel (.xlsx) or CSV, up to 5 MB"
+    "errorsSummary": "{{errors}} in {{rows}}. Nothing was loaded: fix the file and upload it again.",
+    "errorsN": "{{n}} errors",
+    "errorsOne": "1 error",
+    "rowsN": "{{n}} rows",
+    "rowsOne": "1 row",
+    "value": "Value found",
+    "fix": "How to fix it",
+    "actionUpload": "Upload sample",
+    "actionReplace": "Replace sample",
+    "actionAppend": "Add people",
+    "fileHintShort": "Excel (.xlsx) or CSV, max. 5 MB · Template:",
+    "appendHint": "You can upload the whole file with the new people added: those already there (by email) are skipped. People without email, in a separate file with only the new ones.",
+    "codesN": "Access codes ({{n}})",
+    "codesHelpShort": "Codes to hand out on paper to people without email.",
+    "distribution": "Sample breakdown",
+    "loadedN": "Sample loaded: {{n}} people.",
+    "addedN": "{{n}} new people added",
+    "addedOne": "1 new person added",
+    "alreadyN": "{{n}} were already in the sample",
+    "alreadyOne": "1 was already in the sample",
+    "addedWait": "They will get the invitation when you press «Save» in «Emails to participants»."
   },
   "sampleErrors": {
     "EMPTY_FILE": "The file has no data rows.",
     "TOO_MANY_ROWS": "Too many rows (maximum {{limit}}).",
-    "MISSING_COLUMN": "This mandatory column is missing.",
+    "MISSING_COLUMN": "A required column is missing.",
     "DUPLICATE_COLUMN": "Duplicated column.",
-    "UNKNOWN_COLUMN": "Unknown column: remove it.",
-    "FORBIDDEN_COLUMN": "Column with prohibited data (name, ID, salary, health…): remove it.",
+    "UNKNOWN_COLUMN": "Unknown column.",
+    "FORBIDDEN_COLUMN": "Column with forbidden data (name, ID, salary, health…).",
     "REQUIRED": "Mandatory field is empty.",
-    "INVALID_EMAIL": "Invalid email (use SIN_CORREO if the person has none).",
+    "INVALID_EMAIL": "Invalid email.",
     "DUPLICATE_EMAIL": "Duplicated email (already in row {{firstRow}}).",
-    "EMAIL_ALREADY_IN_CAMPAIGN": "This email is already in the audit.",
-    "INVALID_VALUE": "Value not allowed. Valid values: {{allowed}}.",
-    "TOO_LONG": "Text too long (maximum {{limit}} characters)."
+    "INVALID_VALUE": "Value not allowed.",
+    "TOO_LONG": "Text too long (maximum {{limit}} characters).",
+    "NO_EMAIL_IN_REUPLOAD": "Person without email in a file that repeats people already loaded: there is no way to tell whether they are new.",
+    "NOTHING_NEW": "Everybody in the file was already in the sample."
   },
   "sampleAlerts": {
     "SAMPLE_BELOW_MINIMUM": "The sample ({{total}}) is smaller than the minimum of completed interviews ({{minimum}}). Everyone will be invited anyway.",
@@ -378,7 +391,7 @@
     "UNSUPPORTED_FILE_TYPE": "Unsupported format: use Excel (.xlsx) or CSV.",
     "UNREADABLE_FILE": "The file could not be read.",
     "UPLOAD_LIMIT_FILE_SIZE": "The file exceeds 5 MB.",
-    "INVALID_ACCESS_CODE": "The code is not valid. Check it and try again.",
+    "INVALID_ACCESS_CODE": "The code is not valid. Check it or ask your auditor for a new one.",
     "TOO_MANY_ATTEMPTS": "Too many failed attempts. Wait 15 minutes before trying again.",
     "CAMPAIGN_NOT_FOUND": "This link does not match any interview.",
     "ORG_HAS_OPEN_CAMPAIGNS": "The organization has open audits: it cannot change audit entity or be left without an auditor.",
@@ -409,7 +422,9 @@
     "NOT_REVIEWABLE": "This answer is not waiting for review.",
     "REPORT_ALREADY_GENERATED": "The report has already been generated: decisions can no longer change.",
     "ACCESS_REVOKED": "This person’s access has been revoked.",
-    "MAXIMUM_ABOVE_LIMIT": "The maximum cannot exceed {{ceiling}} interviews: the minimum ({{minimum}}) plus {{percent}}%."
+    "MAXIMUM_ABOVE_LIMIT": "The maximum cannot exceed {{ceiling}} interviews: the minimum ({{minimum}}) plus {{percent}}%.",
+    "MAXIMUM_RANGE": "The maximum must be between {{minimum}} (the minimum) and {{ceiling}} (the minimum + {{percent}} %).",
+    "MAXIMUM_RANGE_SCOPE": "The maximum must be between {{minimum}} (the minimum) and {{ceiling}} (the total population)."
   },
   "brand": {
     "sideNote": "For organizations with a valid efr certificate."
@@ -806,8 +821,7 @@
     "restore": "restore the original text",
     "unsaved": "There are unsaved changes.",
     "confirmDiscard": "There are unsaved changes. Discard them?",
-    "confirmRestore": "Go back to the platform's original text? The edited text stays in the history.",
-    "restored": "Original text restored",
+    "restored": "Original text restored and saved",
     "testTo": "Send this draft as a test to",
     "testSend": "send test",
     "testHint": "The text in the editor is sent, even if not saved, with sample data and «[Prueba]» in the subject.",
@@ -816,7 +830,8 @@
     "restoredOriginal": "the original text was restored",
     "loadVersion": "load in the editor",
     "preview": "Preview",
-    "previewHint": "With sample data; the button goes to the sign-in page."
+    "previewHint": "With sample data; the button goes to the sign-in page.",
+    "restoreLoaded": "Original text loaded in the editor. Press «Save» to use it again or «Discard changes» to leave it as it was."
   },
   "sending": {
     "title": "Emails to participants",
@@ -852,5 +867,25 @@
     "resendConfirm": "The invitation will be resent to {{n}} people within the next minute. Confirm?",
     "resendOk": "Resend scheduled.",
     "resendItem": "Resend {{n}} by {{by}}: {{sent}} of {{total}} sent"
+  },
+  "sampleFixes": {
+    "EMPTY_FILE": "Fill in at least one row below the template headers.",
+    "TOO_MANY_ROWS": "Reduce the number of rows in the file.",
+    "MISSING_COLUMN": "Add the column with this exact name (as in the template).",
+    "DUPLICATE_COLUMN": "Keep only one column with this name.",
+    "UNKNOWN_COLUMN": "Delete it or rename it as in the template.",
+    "FORBIDDEN_COLUMN": "Delete the column: the platform does not accept this data.",
+    "REQUIRED": "Fill in the cell.",
+    "INVALID_EMAIL": "Fix the email or write SIN_CORREO if the person has none.",
+    "DUPLICATE_EMAIL": "Keep the person only once.",
+    "NO_EMAIL_IN_REUPLOAD": "To add people without email, upload a file with only the new people.",
+    "NOTHING_NEW": "Add the new people to the file.",
+    "INVALID_VALUE": "Use one of these values: {{allowed}}.",
+    "TOO_LONG": "Shorten the text."
+  },
+  "noAccess": {
+    "title": "You do not have access to this audit",
+    "text": "The audit does not exist or is not assigned to you. If you think you should see it, ask your coordinator to assign you the organization.",
+    "back": "Go to my audits"
   }
 }

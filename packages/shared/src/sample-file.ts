@@ -121,7 +121,8 @@ export type SampleErrorCode =
   | 'REQUIRED'
   | 'INVALID_EMAIL'
   | 'DUPLICATE_EMAIL'
-  | 'EMAIL_ALREADY_IN_CAMPAIGN'
+  | 'NO_EMAIL_IN_REUPLOAD'
+  | 'NOTHING_NEW'
   | 'INVALID_VALUE'
   | 'TOO_LONG';
 
@@ -134,7 +135,13 @@ export interface SampleError {
   allowed?: readonly string[];
   firstRow?: number;
   limit?: number;
+  /** Value found in the cell (shortened), so the auditor can spot it in the file (QA 4.3). */
+  value?: string;
 }
+
+/** Longest cell value echoed back in an error. */
+const MAX_ECHOED_VALUE = 40;
+const echo = (raw: string): string => (raw.length > MAX_ECHOED_VALUE ? `${raw.slice(0, MAX_ECHOED_VALUE)}…` : raw);
 
 export interface ParsedSampleRow {
   sourceRow: number;
@@ -153,12 +160,17 @@ export interface SampleValidationResult {
   errors: SampleError[];
   rows: ParsedSampleRow[];
   distinctValues: { workCenter: DistinctValue[]; jobType: DistinctValue[]; area: DistinctValue[] };
-  stats: { total: number; withEmail: number; noEmail: number };
+  /** `total` = people to load; `alreadyInSample` = rows skipped because their email is already loaded (append). */
+  stats: { total: number; withEmail: number; noEmail: number; alreadyInSample: number };
 }
 
 export interface SampleValidationOptions {
   maxRows?: number;
-  /** Normalized emails already present in the campaign (append mode). */
+  /**
+   * Normalized emails already present in the campaign (append mode, QA 5.4): those rows are skipped, so the auditor can
+   * upload the whole file again with the new people added. People without email cannot be recognized: if the file
+   * repeats loaded people and has `SIN_CORREO` rows, nothing is loaded (they would be duplicated).
+   */
   existingEmails?: ReadonlySet<string>;
 }
 
@@ -192,6 +204,7 @@ export function validateSampleFile(
   const maxRows = options.maxRows ?? DEFAULT_MAX_SAMPLE_ROWS;
   const errors: SampleError[] = [];
   const canon = { workCenter: new TextCanonicalizer(), jobType: new TextCanonicalizer(), area: new TextCanonicalizer() };
+  const skipped: number[] = [];
   const result = (rows: ParsedSampleRow[]): SampleValidationResult => {
     const noEmail = rows.filter((r) => r.noEmail).length;
     return {
@@ -199,7 +212,7 @@ export function validateSampleFile(
       errors,
       rows: errors.length === 0 ? rows : [],
       distinctValues: { workCenter: canon.workCenter.list(), jobType: canon.jobType.list(), area: canon.area.list() },
-      stats: { total: rows.length, withEmail: rows.length - noEmail, noEmail },
+      stats: { total: rows.length, withEmail: rows.length - noEmail, noEmail, alreadyInSample: skipped.length },
     };
   };
 
@@ -248,6 +261,7 @@ export function validateSampleFile(
     const values: Record<string, unknown> = {};
     let email: string | null = null;
     let noEmail = false;
+    let alreadyLoaded = false;
     for (const c of SAMPLE_COLUMNS) {
       const idx = columnIndex.get(c.header);
       const raw = idx === undefined ? '' : normalizeText(cells[idx] ?? '');
@@ -264,33 +278,32 @@ export function validateSampleFile(
           }
           const e = normalizeEmail(raw);
           if (!isValidEmail(e)) {
-            errors.push({ row, column: c.header, code: 'INVALID_EMAIL' });
+            errors.push({ row, column: c.header, code: 'INVALID_EMAIL', value: echo(raw) });
           } else if (seenEmails.has(e)) {
-            errors.push({ row, column: c.header, code: 'DUPLICATE_EMAIL', firstRow: seenEmails.get(e) });
-          } else if (options.existingEmails?.has(e)) {
-            errors.push({ row, column: c.header, code: 'EMAIL_ALREADY_IN_CAMPAIGN' });
+            errors.push({ row, column: c.header, code: 'DUPLICATE_EMAIL', firstRow: seenEmails.get(e), value: echo(raw) });
           } else {
             seenEmails.set(e, row);
             email = e;
+            alreadyLoaded = options.existingEmails?.has(e) === true;
           }
           break;
         }
         case 'enum': {
           const match = matchEnum(raw, c.spec.values);
           if (match === undefined) {
-            errors.push({ row, column: c.header, code: 'INVALID_VALUE', allowed: c.spec.values });
+            errors.push({ row, column: c.header, code: 'INVALID_VALUE', allowed: c.spec.values, value: echo(raw) });
           } else values[c.field] = match;
           break;
         }
         case 'bool': {
           const match = matchEnum(raw, BOOL_VALUES);
-          if (match === undefined) errors.push({ row, column: c.header, code: 'INVALID_VALUE', allowed: BOOL_VALUES });
+          if (match === undefined) errors.push({ row, column: c.header, code: 'INVALID_VALUE', allowed: BOOL_VALUES, value: echo(raw) });
           else values[c.field] = match === 'Sí';
           break;
         }
         case 'text': {
           if (raw.length > MAX_TEXT_LENGTH) {
-            errors.push({ row, column: c.header, code: 'TOO_LONG', limit: MAX_TEXT_LENGTH });
+            errors.push({ row, column: c.header, code: 'TOO_LONG', limit: MAX_TEXT_LENGTH, value: echo(raw) });
           } else {
             const field = c.field as 'workCenter' | 'jobType' | 'area';
             values[field] = canon[field].canonical(raw);
@@ -299,7 +312,12 @@ export function validateSampleFile(
         }
       }
     }
-    rows.push({ sourceRow: row, email, noEmail, demographics: values as unknown as Demographics });
+    if (alreadyLoaded) skipped.push(row);
+    else rows.push({ sourceRow: row, email, noEmail, demographics: values as unknown as Demographics });
+  }
+  if (skipped.length > 0) {
+    for (const r of rows) if (r.noEmail) errors.push({ row: r.sourceRow, column: 'correo', code: 'NO_EMAIL_IN_REUPLOAD', value: NO_EMAIL_MARKER });
+    if (rows.length === 0) errors.push({ row: skipped[0], code: 'NOTHING_NEW' });
   }
   return result(rows);
 }

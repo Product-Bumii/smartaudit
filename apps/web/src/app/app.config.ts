@@ -16,13 +16,16 @@ import { AuthService, SessionStore } from './core/auth.service';
 import { I18nService } from './core/i18n.service';
 import { TranslatedPaginatorIntl } from './core/paginator-intl';
 
-/** On 401 from a protected endpoint, drop the session and go to login. */
+/**
+ * On 401 from a protected endpoint, drop the session and go to login. Never for the participant area: a wrong
+ * paper code is a 401 too, and it must not close an internal session open in the same browser (QA 6.9).
+ */
 const sessionInterceptor: HttpInterceptorFn = (req, next) => {
   const session = inject(SessionStore);
   const router = inject(Router);
   return next(req).pipe(
     catchError((err) => {
-      if (err?.status === 401 && !req.url.includes('/api/auth/') && session.user()) {
+      if (err?.status === 401 && !req.url.includes('/api/auth/') && !req.url.includes('/api/participant/') && session.user()) {
         session.user.set(null);
         void router.navigateByUrl('/login');
       }

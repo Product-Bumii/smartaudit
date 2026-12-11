@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiService, toApiFailure } from '../../core/api.service';
 import { I18nService } from '../../core/i18n.service';
-import { LANGS, type Language, type ParticipantSessionDto } from '../../core/models';
+import { type Language, type ParticipantSessionDto } from '../../core/models';
 import { BrandComponent } from '../../layout/brand.component';
 import { TzDatePipe } from '../../shared/tz-date.pipe';
 
@@ -17,7 +17,8 @@ type AccessResult = ParticipantSessionDto;
  * Public participant landing (section 5.4), keyboard accessible, without organization data:
  * - `/c/<slug>` (also printed as QR): people without email type the 8-character code they got on paper.
  * - `/i/<token>`: personal invitation link from the email.
- * Then the notice, the language choice and «empezar» (or «continuar», resuming where it was left).
+ * Then the notice and «empezar» (or «continuar», resuming where it was left). One language selector at the top,
+ * with the audit's languages only, drives both the page and the interview.
  */
 @Component({
   selector: 'app-access-code',
@@ -26,11 +27,13 @@ type AccessResult = ParticipantSessionDto;
     <div class="page">
       <header class="top">
         <app-brand />
-        <div class="segmented" role="group" [attr.aria-label]="'nav.language' | translate">
-          @for (l of langs; track l) {
-            <button type="button" [attr.aria-pressed]="i18n.lang() === l" [attr.lang]="l" (click)="i18n.use(l)">{{ l }}</button>
-          }
-        </div>
+        @if (languageChoice().length > 1) {
+          <div class="segmented" role="group" [attr.aria-label]="'participant.chooseLanguage' | translate" data-testid="participant-languages">
+            @for (l of languageChoice(); track l) {
+              <button type="button" [attr.aria-pressed]="interviewLang() === l" [attr.lang]="l" (click)="chooseLanguage(l)">{{ 'lang.' + l | translate }}</button>
+            }
+          </div>
+        }
       </header>
 
       <main id="main" class="content" aria-live="polite">
@@ -75,14 +78,6 @@ type AccessResult = ParticipantSessionDto;
                   <li>{{ 'participant.noticeContact' | translate }}</li>
                 </ul>
               </section>
-              <section class="lang">
-                <h2>{{ 'participant.chooseLanguage' | translate }}</h2>
-                <div class="segmented" role="group" [attr.aria-label]="'participant.chooseLanguage' | translate">
-                  @for (l of r.offeredLanguages; track l) {
-                    <button type="button" [attr.aria-pressed]="interviewLang() === l" [attr.lang]="l" (click)="interviewLang.set(l)">{{ 'lang.' + l | translate }}</button>
-                  }
-                </div>
-              </section>
               <button mat-flat-button type="button" [disabled]="r.availability !== 'open' || busy()" (click)="start()" data-testid="start-interview">
                 {{ (r.interview ? 'participant.resume' : 'participant.start') | translate }}
               </button>
@@ -125,8 +120,8 @@ type AccessResult = ParticipantSessionDto;
     form { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; width: 100%; }
     .code-field { width: 100%; max-width: 360px; }
     .code-input { font-family: var(--efr-font-tech); font-size: 22px; letter-spacing: 4px; text-transform: uppercase; }
-    .notice, .lang { width: 100%; }
-    .notice h2, .lang h2 { font-size: 20px; margin-bottom: 12px; }
+    .notice { width: 100%; }
+    .notice h2 { font-size: 20px; margin-bottom: 12px; }
     .notice ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.5; }
     .stat { width: 100%; }
     .note { margin: 0; }
@@ -140,29 +135,49 @@ export class AccessCodePage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   readonly i18n = inject(I18nService);
-  readonly langs = LANGS;
   readonly form = inject(FormBuilder).nonNullable.group({ code: ['', [Validators.required, Validators.minLength(8)]] });
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   readonly notFound = signal(false);
   readonly result = signal<AccessResult | null>(null);
   readonly interviewLang = signal<Language>('es');
+  /** Languages offered in this audit (approved by the Fundación); fixed once the interview has started. */
+  private readonly offered = signal<Language[]>([]);
+  /**
+   * One selector for the notice and the interview (QA 6.1): only the audit's languages, hidden when there is one
+   * or when the interview already started (it goes on in its language).
+   */
+  readonly languageChoice = computed(() => (this.result()?.interview ? [] : (this.result()?.offeredLanguages ?? this.offered())));
 
   async ngOnInit(): Promise<void> {
     try {
       const token = this.token();
-      if (token) this.show(await this.api.post<AccessResult>(`/participant/i/${token}`));
-      else await this.api.get(`/participant/c/${this.slug()}`);
+      if (token) await this.show(await this.api.post<AccessResult>(`/participant/i/${token}`));
+      else {
+        const landing = await this.api.get<{ offeredLanguages: Language[] }>(`/participant/c/${this.slug()}`);
+        this.offered.set(landing.offeredLanguages);
+        await this.chooseLanguage(this.preferred(landing.offeredLanguages));
+      }
     } catch {
       this.notFound.set(true);
     }
   }
 
-  private show(r: AccessResult): void {
-    const current = this.i18n.lang();
-    const chosen = r.interview?.language ?? (r.offeredLanguages.includes(current) ? current : (r.offeredLanguages[0] ?? 'es'));
-    this.interviewLang.set(chosen);
+  private async show(r: AccessResult): Promise<void> {
     this.result.set(r);
+    await this.chooseLanguage(r.interview?.language ?? this.preferred(r.offeredLanguages));
+  }
+
+  /** The browser's language if the audit offers it; otherwise the first offered one. */
+  private preferred(offered: Language[]): Language {
+    const current = this.i18n.lang();
+    return offered.includes(current) ? current : (offered[0] ?? 'es');
+  }
+
+  /** The page (notice included) switches to the language the interview will be held in. */
+  async chooseLanguage(l: Language): Promise<void> {
+    this.interviewLang.set(l);
+    await this.i18n.use(l, false);
   }
 
   /** Accepting the notice is pressing «empezar» after reading it. */
@@ -184,7 +199,7 @@ export class AccessCodePage implements OnInit {
     this.busy.set(true);
     this.error.set(null);
     try {
-      this.show(await this.api.post<AccessResult>(`/participant/c/${this.slug()}/access`, { code: this.form.getRawValue().code }));
+      await this.show(await this.api.post<AccessResult>(`/participant/c/${this.slug()}/access`, { code: this.form.getRawValue().code }));
     } catch (e) {
       const f = toApiFailure(e);
       if (f.code === 'CAMPAIGN_NOT_FOUND') this.notFound.set(true);

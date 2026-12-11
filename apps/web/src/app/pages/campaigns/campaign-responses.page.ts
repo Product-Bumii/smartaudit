@@ -2,7 +2,8 @@ import { Component, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ApiService } from '../../core/api.service';
+import { NoAccessComponent } from '../../shared/no-access.component';
+import { ApiService, toApiFailure } from '../../core/api.service';
 import { I18nService } from '../../core/i18n.service';
 import type { AnonymizeResultDto, CommentItemDto, CommentsDto, LocalizedText, ResponseRow, ResponsesDto } from '../../core/models';
 import { NotifyService } from '../../core/notify.service';
@@ -19,8 +20,9 @@ const DIMENSIONS = ['sex', 'ageBand', 'workCenter', 'jobType', 'seniorityBand', 
  */
 @Component({
   selector: 'app-campaign-responses',
-  imports: [RouterLink, MatButtonModule, TranslatePipe],
+  imports: [RouterLink, MatButtonModule, TranslatePipe, NoAccessComponent],
   template: `
+    @if (noAccess()) { <app-no-access /> } @else {
     <div class="page-header">
       <div class="titles">
         <a class="back-link" [routerLink]="['/campaigns', id()]">← {{ 'results.backToAudit' | translate }}</a>
@@ -124,6 +126,7 @@ const DIMENSIONS = ['sex', 'ageBand', 'workCenter', 'jobType', 'seniorityBand', 
         </section>
       }
     }
+    }
   `,
   styles: `
     h3 { font-size: 16px; margin: 20px 0 10px; }
@@ -151,6 +154,8 @@ export class CampaignResponsesPage {
   readonly data = signal<ResponsesDto | null>(null);
   readonly comments = signal<CommentsDto | null>(null);
   readonly busy = signal(false);
+  /** Not found or not the user's (QA 8.2). */
+  readonly noAccess = signal(false);
   readonly anonymizing = signal(false);
   readonly editing = signal<string | null>(null);
   readonly draft = signal('');
@@ -167,7 +172,9 @@ export class CampaignResponsesPage {
       this.data.set(rows);
       this.comments.set(comments);
     } catch (e) {
-      this.notify.error(e);
+      const status = toApiFailure(e).status;
+      if (status === 404 || status === 400) this.noAccess.set(true);
+      else this.notify.error(e);
     } finally {
       this.busy.set(false);
     }

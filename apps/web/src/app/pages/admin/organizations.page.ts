@@ -125,6 +125,7 @@ import { PagedList } from '../../shared/paged-list';
               <th>{{ 'assignment.coordinator' | translate }}</th>
               <th>{{ 'assignment.auditor' | translate }}</th>
               <th mat-sort-header="status">{{ 'users.status' | translate }}</th>
+              <th><span class="cdk-visually-hidden">{{ 'common.actions' | translate }}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -136,10 +137,15 @@ import { PagedList } from '../../shared/paged-list';
                 <td>{{ o.coordinator?.email ?? '—' }}</td>
                 <td>{{ o.auditor?.email ?? '—' }}</td>
                 <td><span class="chip" [class.neutral]="o.status !== 'active'">{{ 'status.' + o.status | translate }}</span></td>
+                <!-- Editing and deactivating were only reachable from the detail page (QA 2.3). -->
+                <td class="actions">
+                  <a mat-button [routerLink]="['/admin/organizations', o.id]" [attr.data-testid]="'org-edit-' + o.id">{{ 'common.edit' | translate }}</a>
+                  <button mat-button type="button" (click)="toggleStatus(o)" [attr.data-testid]="'org-toggle-' + o.id">{{ (o.status === 'active' ? 'users.deactivate' : 'users.activate') | translate }}</button>
+                </td>
               </tr>
             } @empty {
               @if (list.loaded()) {
-                <tr><td colspan="6" class="muted">{{ (list.narrowed() ? 'orgs.noResults' : 'orgs.empty') | translate }}</td></tr>
+                <tr><td colspan="7" class="muted">{{ (list.narrowed() ? 'orgs.noResults' : 'orgs.empty') | translate }}</td></tr>
               }
             }
           </tbody>
@@ -155,7 +161,7 @@ import { PagedList } from '../../shared/paged-list';
       />
     </section>
   `,
-  styles: `.strong { font-weight: 700; }`,
+  styles: `.strong { font-weight: 700; } .actions { white-space: nowrap; text-align: right; }`,
 })
 export class OrganizationsPage implements OnInit {
   private readonly api = inject(ApiService);
@@ -218,6 +224,15 @@ export class OrganizationsPage implements OnInit {
       this.notify.error(e);
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  async toggleStatus(o: OrganizationDto): Promise<void> {
+    try {
+      await this.api.patch(`/organizations/${o.id}`, { status: o.status === 'active' ? 'inactive' : 'active' });
+      await this.list.reload();
+    } catch (e) {
+      this.notify.error(e);
     }
   }
 }

@@ -108,7 +108,7 @@ import { TzDatePipe } from '../../shared/tz-date.pipe';
 
         @if (problems().length) {
           <div class="alert error" role="alert" data-testid="cf-problems">
-            @for (p of problems(); track p.code) { <div>{{ i18n.error(p.code, p.details) }}</div> }
+            @for (p of problems(); track p.code) { <div>{{ problemText(p) }}</div> }
           </div>
         }
         <div class="row-actions">
@@ -196,6 +196,18 @@ export class CampaignFormPage implements OnInit {
   readonly options = signal<CampaignOptions | null>(null);
   readonly preview = signal<CampaignPreview | null>(null);
   readonly problems = signal<{ code: string; details?: Record<string, unknown> }[]>([]);
+
+  /**
+   * Any wrong maximum gets the same plain sentence with the valid range (QA 4.2): «entre 20 (el mínimo) y 30
+   * (el mínimo + 50 %)», or «(la población total)» when the population is the lower cap.
+   */
+  problemText(p: { code: string; details?: Record<string, unknown> }): string {
+    if (p.code.startsWith('MAXIMUM_') && p.details) {
+      const byScope = p.details['ceiling'] === p.details['scopeSize'];
+      return this.i18n.t(byScope ? 'errors.MAXIMUM_RANGE_SCOPE' : 'errors.MAXIMUM_RANGE', p.details);
+    }
+    return this.i18n.error(p.code, p.details);
+  }
   readonly selectedLangs = signal<Language[]>([...LANGS]);
   readonly busy = signal(false);
 

@@ -2,6 +2,7 @@ import { Component, computed, inject, input, OnInit, signal } from '@angular/cor
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { NoAccessComponent } from '../../shared/no-access.component';
 import { ApiService, toApiFailure } from '../../core/api.service';
 import { I18nService } from '../../core/i18n.service';
 import type { ReportStateDto } from '../../core/models';
@@ -14,8 +15,9 @@ import { NotifyService } from '../../core/notify.service';
  */
 @Component({
   selector: 'app-campaign-report',
-  imports: [RouterLink, MatButtonModule, TranslatePipe],
+  imports: [NoAccessComponent, RouterLink, MatButtonModule, TranslatePipe],
   template: `
+    @if (noAccess()) { <app-no-access /> } @else {
     <div class="page-header">
       <div class="titles">
         <a class="back-link" [routerLink]="['/campaigns', id()]">← {{ 'results.backToAudit' | translate }}</a>
@@ -111,6 +113,7 @@ import { NotifyService } from '../../core/notify.service';
         }
       }
     }
+    }
   `,
   styles: `
     .head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
@@ -135,6 +138,8 @@ export class CampaignReportPage implements OnInit {
   readonly draft = signal('');
   readonly busy = signal(false);
   readonly denied = signal(false);
+  /** Not found or not the user's (QA 8.2). */
+  readonly noAccess = signal(false);
   readonly dirty = computed(() => {
     const r = this.state()?.report;
     return !!r && this.draft().trim() !== r.text.trim();
@@ -144,7 +149,9 @@ export class CampaignReportPage implements OnInit {
     try {
       this.apply(await this.api.get<ReportStateDto>(`/campaigns/${this.id()}/report`));
     } catch (e) {
-      if (toApiFailure(e).status === 403) this.denied.set(true);
+      const status = toApiFailure(e).status;
+      if (status === 403) this.denied.set(true);
+      else if (status === 404 || status === 400) this.noAccess.set(true);
       else this.notify.error(e);
     }
   }
