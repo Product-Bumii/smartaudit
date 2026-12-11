@@ -103,4 +103,4 @@ A la IA solo se le envía el comentario, sin correo, código ni datos demográfi
 - Con la IA simulada, el paso 2 aplica las mismas reglas (por eso las etiquetas dicen «Anonimizado por IA»); con
   Gemini, en el servidor de pruebas, también detecta datos que las reglas no reconocen.
 - Las reglas y la guarda están cubiertas por pruebas automáticas.
-- Detalle técnico: decisión 101 en [`docs/decisiones.md`](../../../decisiones.md).
+- Detalle técnico: decisión 101 en [`docs/decisiones.md`](../../decisiones.md).

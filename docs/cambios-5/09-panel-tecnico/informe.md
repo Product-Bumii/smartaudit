@@ -100,4 +100,4 @@ coordinadores y los auditores no lo ven.
 
 - Las cifras son de un ejemplo sintético; en el servidor de pruebas, con Gemini, el panel muestra tokens y costes reales.
 - El panel se calcula en el momento, sin datos guardados aparte.
-- Detalle técnico: decisión 103 en [`docs/decisiones.md`](../../../decisiones.md).
+- Detalle técnico: decisión 103 en [`docs/decisiones.md`](../../decisiones.md).

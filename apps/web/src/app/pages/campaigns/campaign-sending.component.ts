@@ -23,7 +23,7 @@ import { TzDatePipe } from '../../shared/tz-date.pipe';
         <h2 class="section-title">{{ 'sending.title' | translate }}</h2>
 
         @if (s.state === 'pending') {
-          <div class="alert warn" role="status" data-testid="sending-pending">{{ 'sending.pendingIntro' | translate }}</div>
+          <div class="alert warn" role="status" data-testid="sending-pending">{{ (campaign().status === 'en_curso' ? 'sending.pendingIntroAppend' : 'sending.pendingIntro') | translate }}</div>
         } @else if (s.state === 'confirmed') {
           <p class="saved" data-testid="sending-confirmed">
             <span class="chip solid">{{ 'sending.saved' | translate }}</span>
@@ -35,7 +35,7 @@ import { TzDatePipe } from '../../shared/tz-date.pipe';
           <h3>{{ (s.state === 'pending' ? 'sending.willSend' : 'sending.scheduled') | translate }}</h3>
           <ul class="facts" data-testid="sending-facts">
             <li>
-              <strong>{{ 'sending.invitations' | translate: { n: s.release.withEmail } }}</strong>
+              <strong>{{ (s.release.withEmail === 1 ? 'sending.invitationsOne' : 'sending.invitations') | translate: { n: s.release.withEmail } }}</strong>
               @if (s.release.immediate) {
                 {{ 'sending.whenNow' | translate }}
               } @else {
@@ -43,7 +43,7 @@ import { TzDatePipe } from '../../shared/tz-date.pipe';
               }
             </li>
             @if (s.release.noEmail) {
-              <li>{{ 'sending.codes' | translate: { n: s.release.noEmail } }}</li>
+              <li>{{ (s.release.noEmail === 1 ? 'sending.codesOne' : 'sending.codes') | translate: { n: s.release.noEmail } }}</li>
             }
             @if (campaign().status === 'muestra_cargada' && s.reminders.length) {
               <li>{{ 'sending.reminders' | translate: { dates: reminderDates(s) } }}</li>
@@ -74,7 +74,7 @@ import { TzDatePipe } from '../../shared/tz-date.pipe';
         @if (campaign().status === 'en_curso') {
           <div class="resend" data-testid="resend-block">
             <h3>{{ 'sending.resendTitle' | translate }}</h3>
-            <p class="muted">{{ 'sending.resendHint' | translate: { n: s.resend.recipients } }}</p>
+            <p class="muted">{{ (s.resend.recipients === 1 ? 'sending.resendHintOne' : 'sending.resendHint') | translate: { n: s.resend.recipients } }}</p>
             <button mat-stroked-button type="button" (click)="resend(s)" [disabled]="!s.resend.allowed || busy()" data-testid="resend-invitations">{{ 'sending.resend' | translate }}</button>
             @if (s.resend.history.length) {
               <ol class="history" data-testid="resend-history">

@@ -105,4 +105,4 @@ comunes a todas las preguntas: `ABSTENCION`, `SIN_RESPUESTA_VALIDA` y `PENDIENTE
 - Las cifras son de un ejemplo sintético de 8 entrevistas; no son resultados reales.
 - El Excel usa exactamente el mismo cálculo que la pantalla de resultados, cubierto por pruebas automáticas.
 - El Word y el PDF del informe (plantilla ed6) llegan en el siguiente bloque, cuando tengamos la plantilla.
-- Detalle técnico: decisión 104 en [`docs/decisiones.md`](../../../decisiones.md).
+- Detalle técnico: decisión 104 en [`docs/decisiones.md`](../../decisiones.md).

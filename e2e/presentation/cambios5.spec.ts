@@ -1,5 +1,5 @@
 /**
- * Screenshots of «Cambios 5» (Fase 3), one folder per component under docs/presentacion/cambios-5/:
+ * Screenshots of «Cambios 5» (Fase 3), one folder per component under docs/cambios-5/:
  *   04-exportacion-excel · 05-anonimizacion · 06-sintesis-ia · 09-panel-tecnico
  * each with `img/` and an `informe.md` that explains the captures.
  *
@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { login, logout } from '../helpers';
 
 const ROOT = join(__dirname, '../..');
-const DOCS = join(ROOT, 'docs/presentacion/cambios-5');
+const DOCS = join(ROOT, 'docs/cambios-5');
 const AUDITOR = 'auditor1@auditoria.example'; // ICONTEC, organization in Bogotá
 const SUPERADMIN = 'superadmin.bumii@bumii.example';
 const WEB = process.env.E2E_BASE_URL ?? 'http://localhost:4200';

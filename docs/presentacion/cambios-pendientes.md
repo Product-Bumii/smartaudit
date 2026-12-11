@@ -15,7 +15,13 @@ como hecho; no se borra ni se renumera nada.
 | 4 | 25/11/2026 | Grupo de cambios 3 de F+f: tipos de auditoría inicial/renovación, componente de Bienestar (P11–P15), máximo sin tope por la muestra, sin lanzar/suspender/cancelar (decisiones 85–89) | Capturas nuevas hechas (25/11/2026, [informe-cambios-3.md](informe-cambios-3.md)); falta rehacer las antiguas de Fase 1 y Fase 2 |
 | 5 | 25/11/2026 | Entrevista conversada: respuesta escrita, frase que propone las respuestas, hasta 2 interacciones, explicaciones aprobadas, opción P2 «No he recibido información» (decisiones 90–93) | Capturas nuevas hechas (25/11/2026, [informe-cambios-3.md](informe-cambios-3.md)); falta rehacer las antiguas de Fase 2 |
 | 6 | 25/11/2026 | Cambios 4 (Fase 3), bloques 1 y 2: resultados, revisión del auditor, respuestas individuales y comentarios disociados (decisiones 94–97) | Hecho (25/11/2026): 17 capturas en `img/cambios4/` e [informe-cambios-4.md](informe-cambios-4.md) |
-| 7 | 02/12/2026 | Máximo de entrevistas: como mucho el mínimo + 50 % (decisión 100) | Pendiente |
+| 7 | 02/12/2026 | Máximo de entrevistas: como mucho el mínimo + 50 % (decisión 100) | Hecho (10/12/2026): capturas e informe en [`docs/cambios-5/`](../cambios-5/README.md) |
+| 8 | 09/12/2026 | Cambios 5: Excel, anonimización, síntesis 7.3 y panel técnico (decisiones 101–104) | Hecho (10/12/2026): capturas e informe en [`docs/cambios-5/`](../cambios-5/README.md) |
+| 9 | 09/12/2026 | Correo por SMTP de Google Workspace y correo de prueba (decisión 105) | Hecho (10/12/2026): capturas e informe en [`docs/cambios-5/`](../cambios-5/README.md) |
+| 10 | 09/12/2026 | Textos de los correos editables (decisión 106) | Hecho (10/12/2026): capturas e informe en [`docs/cambios-5/`](../cambios-5/README.md) |
+| 11 | 09/12/2026 | Envíos bajo confirmación del auditor y reenvío de invitaciones (decisión 107) | Hecho (10/12/2026): capturas e informe en [`docs/cambios-5/`](../cambios-5/README.md) |
+| 12 | 10/12/2026 | Reformulaciones aprobadas y texto oficial de P1 (decisión 108) | Hecho (10/12/2026): capturas e informe en [`docs/cambios-5/`](../cambios-5/README.md) |
+| 13 | 10/12/2026 | Envíos: singular («1 persona») y aviso propio cuando hay personas añadidas en curso | Hecho (10/12/2026): capturas e informe en [`docs/cambios-5/`](../cambios-5/README.md) |
 
 ---
 
@@ -207,7 +213,7 @@ conversada (decisiones 90–93).
 | Panel técnico, nuevo (superadmins) | Totales frente a los criterios, repreguntas por motivo, usos de la IA, tabla por auditoría y precios |
 | Menú de superadmins | Nueva entrada «Panel técnico» |
 
-**Hecho (09/12/2026):** capturas en `cambios-5/<componente>/img/` (guion `e2e/presentation/cambios5.spec.ts`) y un `informe.md` por componente.
+**Hecho (09/12/2026):** capturas en `docs/cambios-5/<componente>/img/` (guion `e2e/presentation/cambios5.spec.ts`) y un `informe.md` por componente.
 
 ## 9 · Correo por SMTP (09/12/2026)
 
@@ -238,3 +244,8 @@ conversada (decisiones 90–93).
 | Entrevista (participante) | Una repregunta que vuelve a preguntar con la reformulación aprobada (p. ej. P3.1 «¿Sabe quién es la persona responsable de la gestión del modelo efr (mánager efr) en su entidad?»); P10 planteada con su texto nuevo; P1 con el texto oficial revisado |
 | Configuración → Cuestionarios | Cada pregunta muestra su «Reformulación aprobada» |
 
+## 13 · Textos del bloque de envíos (10/12/2026)
+
+| Pantalla | Qué mostrar |
+|---|---|
+| Ficha de una auditoría en curso → «Envíos a los participantes» | Al añadir personas, el aviso dice «Hay personas añadidas que aún no han recibido nada…» (antes, «No se ha enviado nada», que no era cierto); con una sola persona se lee «a 1 persona» y «1 persona sin correo» |

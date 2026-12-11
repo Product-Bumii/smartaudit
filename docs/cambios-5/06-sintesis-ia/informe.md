@@ -116,4 +116,4 @@ síntesis»**. Mientras no se vuelva a generar, no se puede aprobar.
 - El texto de las capturas lo escribió la IA simulada; para la demo con Gemini, mejor generarla en el servidor de
   pruebas.
 - La comprobación de cifras y el control de versiones están cubiertos por pruebas automáticas.
-- Detalle técnico: decisión 102 en [`docs/decisiones.md`](../../../decisiones.md).
+- Detalle técnico: decisión 102 en [`docs/decisiones.md`](../../decisiones.md).
